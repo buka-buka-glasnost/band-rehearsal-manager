@@ -12,12 +12,12 @@ export function getSession() {
     }
 }
 
-// Accepts the AuthResponse from the backend: { accessToken, refreshToken, username, role, ... }
-export function saveSession({ accessToken, refreshToken, username, role }) {
+// Accepts the AuthResponse from the backend: { accessToken, refreshToken, username, ... }
+export function saveSession({ accessToken, refreshToken, username }) {
     try {
         window.localStorage.setItem(
             STORAGE_KEY,
-            JSON.stringify({ accessToken, refreshToken, username, role })
+            JSON.stringify({ accessToken, refreshToken, username })
         );
     } catch {
         // Storage unavailable: the session will only last until the page is reloaded

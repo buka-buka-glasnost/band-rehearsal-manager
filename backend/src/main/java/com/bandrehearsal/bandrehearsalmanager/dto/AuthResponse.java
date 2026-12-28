@@ -8,12 +8,10 @@ package com.bandrehearsal.bandrehearsalmanager.dto;
  * @param tokenType    always "Bearer"
  * @param expiresIn    access token lifetime in seconds
  * @param username     the logged-in user
- * @param role         USER or ADMIN
  */
 public record AuthResponse(String accessToken,
                            String refreshToken,
                            String tokenType,
                            long expiresIn,
-                           String username,
-                           String role) {
+                           String username) {
 }

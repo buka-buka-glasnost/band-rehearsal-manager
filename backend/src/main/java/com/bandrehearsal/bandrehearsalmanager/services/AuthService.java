@@ -8,7 +8,6 @@ import com.bandrehearsal.bandrehearsalmanager.exceptions.ConflictException;
 import com.bandrehearsal.bandrehearsalmanager.exceptions.InvalidTokenException;
 import com.bandrehearsal.bandrehearsalmanager.models.AppUser;
 import com.bandrehearsal.bandrehearsalmanager.models.RefreshToken;
-import com.bandrehearsal.bandrehearsalmanager.models.Role;
 import com.bandrehearsal.bandrehearsalmanager.repositories.IAppUserRepository;
 import com.bandrehearsal.bandrehearsalmanager.repositories.IRefreshTokenRepository;
 import com.bandrehearsal.bandrehearsalmanager.security.JwtService;
@@ -24,6 +23,7 @@ import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.Optional;
 
 @Service
 public class AuthService implements IAuthService {
@@ -49,7 +49,6 @@ public class AuthService implements IAuthService {
         this.jwtProperties = jwtProperties;
     }
 
-    /** New accounts always get the USER role; ADMIN accounts are created by the seeder. */
     @Override
     @Transactional
     public AuthResponse register(RegisterRequest request) {
@@ -57,14 +56,18 @@ public class AuthService implements IAuthService {
             throw new ConflictException("Username '" + request.username() + "' is already taken");
         }
         AppUser user = userRepository.save(
-                new AppUser(request.username(), passwordEncoder.encode(request.password()), Role.USER));
+                new AppUser(request.username(), passwordEncoder.encode(request.password())));
         return issueTokens(user);
     }
 
     @Override
     @Transactional
     public AuthResponse login(LoginRequest request) {
-        AppUser user = userRepository.findByUsername(request.username())
+        // Nobody can have a username outside the pattern. Asking the database would even fail for Cyrillic
+        // when the users table is latin1, as it is in databases created by an older MariaDB.
+        AppUser user = Optional.of(request.username())
+                .filter(username -> username.matches(RegisterRequest.USERNAME_PATTERN))
+                .flatMap(userRepository::findByUsername)
                 .filter(candidate -> passwordEncoder.matches(request.password(), candidate.getPassword()))
                 // Same message for unknown user and wrong password, so usernames cannot be probed
                 .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
@@ -114,7 +117,7 @@ public class AuthService implements IAuthService {
                 hash(refreshToken), user, now, now.plus(jwtProperties.refreshTokenTtl())));
 
         return new AuthResponse(accessToken, refreshToken, TOKEN_TYPE,
-                jwtService.accessTokenTtlSeconds(), user.getUsername(), user.getRole().name());
+                jwtService.accessTokenTtlSeconds(), user.getUsername());
     }
 
     /** 256 random bits, URL-safe Base64. The refresh token is opaque, not a JWT. */

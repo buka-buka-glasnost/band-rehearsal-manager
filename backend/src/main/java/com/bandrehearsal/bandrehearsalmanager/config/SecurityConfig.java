@@ -30,8 +30,7 @@ public class SecurityConfig {
     /**
      * Access rules, checked top to bottom:
      *  - /auth/register, /auth/login, /auth/refresh and /auth/logout are public
-     *  - every GET request needs a logged-in USER or ADMIN
-     *  - every other request (POST, PUT, DELETE) needs an ADMIN
+     *  - everything else needs a logged-in user; GroupAccess then decides what they may do in a group
      */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
@@ -49,8 +48,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/auth/register", "/auth/login", "/auth/refresh", "/auth/logout").permitAll()
                         .requestMatchers("/error").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/**").hasAnyRole("USER", "ADMIN")
-                        .anyRequest().hasRole("ADMIN"))
+                        .anyRequest().authenticated())
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(authenticationEntryPoint)
                         .accessDeniedHandler(accessDeniedHandler))

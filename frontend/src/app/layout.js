@@ -6,7 +6,7 @@ import "./globals.css";
 
 export const metadata = {
     title: "Band Rehearsal Manager",
-    description: "Schedule rehearsals for your label's bands, book rooms and track who showed up.",
+    description: "Schedule rehearsals for your band, ensemble or choir and track who showed up.",
 };
 
 export default function RootLayout({ children }) {

@@ -9,9 +9,9 @@ import com.bandrehearsal.bandrehearsalmanager.services.IAuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.*;
+
+import java.security.Principal;
 
 @RestController
 @RequestMapping("/auth")
@@ -46,13 +46,7 @@ public class AuthController {
 
     /** Who am I? Useful for checking that an access token works. */
     @GetMapping("/me")
-    public UserResponse me(Authentication authentication) {
-        String role = authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .filter(authority -> authority.startsWith("ROLE_"))
-                .map(authority -> authority.substring("ROLE_".length()))
-                .findFirst()
-                .orElse(null);
-        return new UserResponse(authentication.getName(), role);
+    public UserResponse me(Principal user) {
+        return new UserResponse(user.getName());
     }
 }

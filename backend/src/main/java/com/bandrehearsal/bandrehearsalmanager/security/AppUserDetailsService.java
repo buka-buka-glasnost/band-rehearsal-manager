@@ -8,6 +8,8 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 /** Loads users from the "users" table for Spring Security. */
 @Service
 public class AppUserDetailsService implements UserDetailsService {
@@ -23,10 +25,10 @@ public class AppUserDetailsService implements UserDetailsService {
         AppUser user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("User '" + username + "' not found"));
 
-        // roles("ADMIN") becomes the authority "ROLE_ADMIN", which hasRole("ADMIN") checks for
+        // No global roles: GroupAccess decides what the user may do in each group
         return User.withUsername(user.getUsername())
                 .password(user.getPassword())
-                .roles(user.getRole().name())
+                .authorities(List.of())
                 .build();
     }
 }
