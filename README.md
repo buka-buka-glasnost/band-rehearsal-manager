@@ -38,7 +38,7 @@ Built as the final project for the *Internet Software Architectures* course at S
 | API | Java 21, Spring Boot 4.1 (Web MVC, Data JPA, Validation, Security), jjwt 0.12 |
 | Database | MySQL / MariaDB (H2 in tests) |
 | Client | Next.js 16 (App Router), React 19, Axios |
-| Tooling | Gradle, npm, Docker Compose, Postman |
+| Tooling | Gradle, Flyway, GitHub Actions, npm, Docker Compose, Postman |
 
 ## Architecture
 
@@ -177,7 +177,15 @@ cd backend
 ./gradlew test             # Windows: .\gradlew test
 ```
 
-The tests use an in-memory H2 database, so MySQL does not need to be running.
+The tests use an in-memory H2 database, so MySQL does not need to be running. On every push to `main` and every pull request, [GitHub Actions](.github/workflows/ci.yml) runs them on both H2 and MySQL 8.4 and builds the client.
+
+### Database migrations
+
+[Flyway](https://documentation.red-gate.com/flyway) owns the schema. On startup the API applies any new script from `backend/src/main/resources/db/migration`, then Hibernate checks that the tables match the entities.
+
+- **To change the schema**, add the next script, for example `V2__add_start_time.sql`. Never edit a script that has already run: Flyway will refuse to start.
+- **An empty database** gets all its tables on the first start. `backend/band_manager.sql` is only needed for the sample data.
+- **A database from before Flyway** is adopted automatically and keeps its data. Back it up first anyway.
 
 ### Configuration
 
