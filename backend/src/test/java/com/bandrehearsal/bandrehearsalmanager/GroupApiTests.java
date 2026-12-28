@@ -46,6 +46,13 @@ class GroupApiTests extends GroupTestSupport {
     }
 
     @Test
+    void malformedRequestsReturn400() throws Exception {
+        send("POST", "/groups", newAccount(), "{ not json").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Request body is missing or malformed"));
+        send("GET", "/groups/abc", newAccount()).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void listShowsOnlyMyGroups() throws Exception {
         Account ana = newAccount();
         Account ben = newAccount();

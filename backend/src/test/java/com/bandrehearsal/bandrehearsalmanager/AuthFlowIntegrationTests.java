@@ -11,6 +11,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.time.Instant;
+import java.util.Base64;
 import java.util.Date;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,15 +34,15 @@ class AuthFlowIntegrationTests extends ApiTestSupport {
 
     @Test
     void protectedEndpointWithoutTokenReturns401() throws Exception {
-        mvc.perform(get("/band/get-list"))
+        mvc.perform(get("/groups"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401))
                 .andExpect(jsonPath("$.detail").value("Authentication is required to access this resource"));
     }
 
     @Test
-    void loginReturnsTokenPairAndRole() throws Exception {
-        mvc.perform(post("/auth/login")
+    void tokenAndLoginResponseHaveNoRole() throws Exception {
+        MvcResult result = mvc.perform(post("/auth/login")
                         .contentType(APPLICATION_JSON)
                         .content(credentials(ADMIN, ADMIN_PASSWORD)))
                 .andExpect(status().isOk())
@@ -50,7 +51,11 @@ class AuthFlowIntegrationTests extends ApiTestSupport {
                 .andExpect(jsonPath("$.tokenType").value("Bearer"))
                 .andExpect(jsonPath("$.expiresIn").value(900))
                 .andExpect(jsonPath("$.username").value(ADMIN))
-                .andExpect(jsonPath("$.role").value("ADMIN"));
+                .andExpect(jsonPath("$.role").doesNotExist())
+                .andReturn();
+
+        String payload = read(result, "$.accessToken").split("\\.")[1];
+        assertThat(new String(Base64.getUrlDecoder().decode(payload))).contains(ADMIN).doesNotContain("role");
     }
 
     @Test
@@ -63,31 +68,12 @@ class AuthFlowIntegrationTests extends ApiTestSupport {
     }
 
     @Test
-    void userRoleCanReadButCannotWrite() throws Exception {
-        String token = accessToken(USER, USER_PASSWORD);
-
-        mvc.perform(get("/band/get-list").header(AUTHORIZATION, bearer(token)))
-                .andExpect(status().isOk());
-
-        mvc.perform(post("/band/create")
-                        .header(AUTHORIZATION, bearer(token))
-                        .contentType(APPLICATION_JSON)
-                        .content("{\"name\":\"Not Allowed\",\"genre\":\"Noise\",\"foundedYear\":2000}"))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.detail").value("Your role does not allow this operation"));
-    }
-
-    @Test
-    void adminRoleCanWrite() throws Exception {
+    void oldPathsAreGone() throws Exception {
         String token = accessToken(ADMIN, ADMIN_PASSWORD);
-
-        mvc.perform(post("/band/create")
-                        .header(AUTHORIZATION, bearer(token))
-                        .contentType(APPLICATION_JSON)
-                        .content("{\"name\":\"Admin Band\",\"genre\":\"Jazz\",\"foundedYear\":2001}"))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").isNumber())
-                .andExpect(jsonPath("$.name").value("Admin Band"));
+        for (String path : new String[]{"band", "musician", "rehearsal", "rehearsal-room", "attendance"}) {
+            mvc.perform(get("/" + path + "/get-list").header(AUTHORIZATION, bearer(token)))
+                    .andExpect(status().isNotFound());
+        }
     }
 
     @Test
@@ -97,12 +83,12 @@ class AuthFlowIntegrationTests extends ApiTestSupport {
         mvc.perform(get("/auth/me").header(AUTHORIZATION, bearer(token)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value(USER))
-                .andExpect(jsonPath("$.role").value("USER"));
+                .andExpect(jsonPath("$.role").doesNotExist());
     }
 
     @Test
     void malformedTokenReturns401() throws Exception {
-        mvc.perform(get("/band/get-list").header(AUTHORIZATION, bearer("not.a.jwt")))
+        mvc.perform(get("/groups").header(AUTHORIZATION, bearer("not.a.jwt")))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.detail").value("Access token is invalid"));
     }
@@ -110,12 +96,12 @@ class AuthFlowIntegrationTests extends ApiTestSupport {
     @Test
     void tokenSignedWithAnotherKeyReturns401() throws Exception {
         var otherKey = Keys.hmacShaKeyFor(new byte[64]);
-        String forged = Jwts.builder().subject(ADMIN).claim("role", "ADMIN")
+        String forged = Jwts.builder().subject(ADMIN)
                 .expiration(Date.from(Instant.now().plusSeconds(600)))
                 .signWith(otherKey)
                 .compact();
 
-        mvc.perform(get("/band/get-list").header(AUTHORIZATION, bearer(forged)))
+        mvc.perform(get("/groups").header(AUTHORIZATION, bearer(forged)))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.detail").value("Access token is invalid"));
     }
@@ -123,13 +109,13 @@ class AuthFlowIntegrationTests extends ApiTestSupport {
     @Test
     void expiredTokenReturns401WithExpiredMessage() throws Exception {
         var key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtProperties.secret()));
-        String expired = Jwts.builder().subject(ADMIN).claim("role", "ADMIN")
+        String expired = Jwts.builder().subject(ADMIN)
                 .issuedAt(Date.from(Instant.now().minusSeconds(3600)))
                 .expiration(Date.from(Instant.now().minusSeconds(60)))
                 .signWith(key)
                 .compact();
 
-        mvc.perform(get("/band/get-list").header(AUTHORIZATION, bearer(expired)))
+        mvc.perform(get("/groups").header(AUTHORIZATION, bearer(expired)))
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().string(WWW_AUTHENTICATE, containsString("invalid_token")))
                 .andExpect(jsonPath("$.detail").value("Access token has expired"));
@@ -150,7 +136,7 @@ class AuthFlowIntegrationTests extends ApiTestSupport {
         assertThat(secondRefresh).isNotEqualTo(firstRefresh);
 
         // The new access token works
-        mvc.perform(get("/band/get-list").header(AUTHORIZATION, bearer(newAccess)))
+        mvc.perform(get("/groups").header(AUTHORIZATION, bearer(newAccess)))
                 .andExpect(status().isOk());
 
         // The used refresh token cannot be used again...
@@ -182,13 +168,13 @@ class AuthFlowIntegrationTests extends ApiTestSupport {
     }
 
     @Test
-    void registerCreatesAUserRoleAccountAndRejectsDuplicates() throws Exception {
+    void registerCreatesAnAccountAndRejectsDuplicates() throws Exception {
         mvc.perform(post("/auth/register")
                         .contentType(APPLICATION_JSON)
                         .content(credentials("new.member", "secret1")))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.username").value("new.member"))
-                .andExpect(jsonPath("$.role").value("USER"))
+                .andExpect(jsonPath("$.role").doesNotExist())
                 .andExpect(jsonPath("$.accessToken").isNotEmpty());
 
         mvc.perform(post("/auth/register")

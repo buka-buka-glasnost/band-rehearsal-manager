@@ -17,8 +17,6 @@ import java.util.Date;
 @Service
 public class JwtService {
 
-    public static final String ROLE_CLAIM = "role";
-
     private final SecretKey signingKey;
     private final JwtProperties properties;
 
@@ -28,14 +26,13 @@ public class JwtService {
     }
 
     /**
-     * Creates an access token for the user. The username goes into the standard "sub" claim
-     * and the role into a custom "role" claim, so the front end can read it without another call.
+     * Creates an access token for the user. It carries only the username (the standard "sub" claim):
+     * rights depend on the group and are read from the database on every request.
      */
     public String generateAccessToken(AppUser user) {
         Instant now = Instant.now();
         return Jwts.builder()
                 .subject(user.getUsername())
-                .claim(ROLE_CLAIM, user.getRole().name())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plus(properties.accessTokenTtl())))
                 .signWith(signingKey)

@@ -8,7 +8,6 @@ import com.bandrehearsal.bandrehearsalmanager.exceptions.ConflictException;
 import com.bandrehearsal.bandrehearsalmanager.exceptions.InvalidTokenException;
 import com.bandrehearsal.bandrehearsalmanager.models.AppUser;
 import com.bandrehearsal.bandrehearsalmanager.models.RefreshToken;
-import com.bandrehearsal.bandrehearsalmanager.models.Role;
 import com.bandrehearsal.bandrehearsalmanager.repositories.IAppUserRepository;
 import com.bandrehearsal.bandrehearsalmanager.repositories.IRefreshTokenRepository;
 import com.bandrehearsal.bandrehearsalmanager.security.JwtService;
@@ -49,7 +48,6 @@ public class AuthService implements IAuthService {
         this.jwtProperties = jwtProperties;
     }
 
-    /** New accounts always get the USER role; ADMIN accounts are created by the seeder. */
     @Override
     @Transactional
     public AuthResponse register(RegisterRequest request) {
@@ -57,7 +55,7 @@ public class AuthService implements IAuthService {
             throw new ConflictException("Username '" + request.username() + "' is already taken");
         }
         AppUser user = userRepository.save(
-                new AppUser(request.username(), passwordEncoder.encode(request.password()), Role.USER));
+                new AppUser(request.username(), passwordEncoder.encode(request.password())));
         return issueTokens(user);
     }
 
@@ -114,7 +112,7 @@ public class AuthService implements IAuthService {
                 hash(refreshToken), user, now, now.plus(jwtProperties.refreshTokenTtl())));
 
         return new AuthResponse(accessToken, refreshToken, TOKEN_TYPE,
-                jwtService.accessTokenTtlSeconds(), user.getUsername(), user.getRole().name());
+                jwtService.accessTokenTtlSeconds(), user.getUsername());
     }
 
     /** 256 random bits, URL-safe Base64. The refresh token is opaque, not a JWT. */
