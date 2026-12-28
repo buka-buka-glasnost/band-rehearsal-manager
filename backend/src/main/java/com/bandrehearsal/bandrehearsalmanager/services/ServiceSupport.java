@@ -23,4 +23,9 @@ final class ServiceSupport {
         }
         return id;
     }
+
+    /** Optional text fields: blank input is stored as null. */
+    static String trimToNull(String text) {
+        return text == null || text.isBlank() ? null : text.trim();
+    }
 }
