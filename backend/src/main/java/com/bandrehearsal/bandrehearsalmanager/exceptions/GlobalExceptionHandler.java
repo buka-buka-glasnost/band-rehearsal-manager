@@ -1,5 +1,6 @@
 package com.bandrehearsal.bandrehearsalmanager.exceptions;
 
+import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -69,6 +70,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ProblemDetail handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
         return problem(HttpStatus.BAD_REQUEST, "Invalid value for parameter '" + ex.getName() + "'");
+    }
+
+    // Two people changed the same thing at once and this request lost
+    @ExceptionHandler(ConcurrencyFailureException.class)
+    public ProblemDetail handleConcurrentChange(ConcurrencyFailureException ex) {
+        return problem(HttpStatus.CONFLICT, "Someone else changed this at the same moment. Try again.");
     }
 
     // Safety net for constraint violations that the services did not check explicitly

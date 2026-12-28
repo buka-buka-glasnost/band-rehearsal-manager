@@ -13,6 +13,10 @@ public class Member {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /** Makes the slower of two simultaneous changes fail, so an edit can never undo a removal. */
+    @Version
+    private Long version;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "group_id")
     private MusicGroup group;

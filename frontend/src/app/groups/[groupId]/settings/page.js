@@ -49,7 +49,7 @@ export default function SettingsPage() {
     }
 
     function handleLeave() {
-        if (!window.confirm(`Leave ${group.name}? You will need a new invite link to come back.`)) return;
+        if (!window.confirm(`Leave ${group.name}? You will need an invite link to come back.`)) return;
         goHome(() => api.post(`/groups/${group.id}/leave`));
     }
 

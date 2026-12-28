@@ -67,6 +67,16 @@ class AuthFlowIntegrationTests extends ApiTestSupport {
                 .andExpect(jsonPath("$.detail").value("Invalid username or password"));
     }
 
+    /** The users table of an older database may be latin1, where comparing with Cyrillic is an SQL error. */
+    @Test
+    void cyrillicUsernameIsJustAWrongUsername() throws Exception {
+        mvc.perform(post("/auth/login")
+                        .contentType(APPLICATION_JSON).characterEncoding("UTF-8")
+                        .content(credentials("Жика", "some-password")))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.detail").value("Invalid username or password"));
+    }
+
     @Test
     void oldPathsAreGone() throws Exception {
         String token = accessToken(ADMIN, ADMIN_PASSWORD);

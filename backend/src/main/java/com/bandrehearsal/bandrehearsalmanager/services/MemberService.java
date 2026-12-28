@@ -7,6 +7,7 @@ import com.bandrehearsal.bandrehearsalmanager.exceptions.ResourceNotFoundExcepti
 import com.bandrehearsal.bandrehearsalmanager.models.Member;
 import com.bandrehearsal.bandrehearsalmanager.models.MemberRole;
 import com.bandrehearsal.bandrehearsalmanager.repositories.IGroupAttendanceRepository;
+import com.bandrehearsal.bandrehearsalmanager.repositories.IGroupInviteRepository;
 import com.bandrehearsal.bandrehearsalmanager.repositories.IMemberRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,13 +22,16 @@ public class MemberService implements IMemberService {
     private final GroupAccess access;
     private final IMemberRepository memberRepository;
     private final IGroupAttendanceRepository attendanceRepository;
+    private final IGroupInviteRepository inviteRepository;
 
     public MemberService(GroupAccess access,
                          IMemberRepository memberRepository,
-                         IGroupAttendanceRepository attendanceRepository) {
+                         IGroupAttendanceRepository attendanceRepository,
+                         IGroupInviteRepository inviteRepository) {
         this.access = access;
         this.memberRepository = memberRepository;
         this.attendanceRepository = attendanceRepository;
+        this.inviteRepository = inviteRepository;
     }
 
     @Override
@@ -91,10 +95,16 @@ public class MemberService implements IMemberService {
         return MemberResponse.of(member);
     }
 
+    /** Also turns off the invite link, or the removed person could walk straight back in with it. */
     @Override
     @Transactional
     public void remove(Long groupId, Long memberId, String username) {
-        takeOut(findAsLeader(groupId, memberId, username));
+        Member member = findAsLeader(groupId, memberId, username);
+        if (member.getUser() != null) {
+            // Before the member rows are locked: joining locks the invite first too, so the two cannot deadlock
+            inviteRepository.revoke(groupId);
+        }
+        takeOut(member);
     }
 
     @Override

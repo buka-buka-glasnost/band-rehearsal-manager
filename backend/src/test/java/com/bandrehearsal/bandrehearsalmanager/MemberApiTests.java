@@ -1,11 +1,14 @@
 package com.bandrehearsal.bandrehearsalmanager;
 
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
@@ -145,6 +148,44 @@ class MemberApiTests extends GroupTestSupport {
                 .andExpect(jsonPath("$", hasSize(2)))
                 .andExpect(jsonPath("$[?(@.id == " + id + ")].active").value(false))
                 .andExpect(jsonPath("$[?(@.id == " + id + ")].hasAccount").value(false));
+    }
+
+    @Test
+    void aSimultaneousEditNeverUndoesARemoval() throws Exception {
+        for (int round = 0; round < 8; round++) {
+            Account member = newAccount();
+            long id = enroll(member, groupId, "MEMBER");
+            if (round % 2 == 0) giveHistory(groupId, id);
+            String one = members + "/" + id;
+            AtomicInteger removal = new AtomicInteger();
+            Callable<Integer> remove = () -> {
+                removal.set(call("DELETE", one, leader, null).call());
+                return removal.get();
+            };
+            Callable<Integer> rename = call("PUT", one, leader, "{\"name\":\"Renamed\"}");
+
+            List<Integer> statuses = atOnce(List.of(remove, rename, rename, call("PUT", one + "/role", leader, LEADER_ROLE)));
+
+            assertThat(statuses).isSubsetOf(200, 204, 404, 409);
+            send("GET", "/groups/" + groupId, member)
+                    .andExpect(status().is(removal.get() == 204 ? 404 : 200));
+        }
+    }
+
+    @Test
+    void removingSomeoneWithAnAccountTurnsOffTheInviteLink() throws Exception {
+        Account member = newAccount();
+        long id = enroll(member, groupId, "MEMBER");
+        String invite = "/groups/" + groupId + "/invite";
+        String token = JsonPath.read(send("POST", invite, leader).andReturn().getResponse().getContentAsString(), "$.token");
+
+        // Someone without an account never had access, so the link can stay
+        send("DELETE", members + "/" + newMember(leader, groupId, "Mika"), leader).andExpect(status().isNoContent());
+        send("GET", "/invites/" + token, member).andExpect(status().isOk());
+
+        send("DELETE", members + "/" + id, leader).andExpect(status().isNoContent());
+        send("POST", "/invites/" + token + "/join", member, "{\"name\":\"Back again\"}").andExpect(status().isNotFound());
+        send("GET", invite, leader).andExpect(status().isNoContent());
     }
 
     @Test

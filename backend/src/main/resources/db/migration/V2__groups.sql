@@ -19,6 +19,7 @@ CREATE TABLE group_members (
     instrument         VARCHAR(255),
     role               VARCHAR(20)  NOT NULL,
     active             BIT(1)       NOT NULL,
+    version            BIGINT       NOT NULL DEFAULT 0,
     legacy_musician_id BIGINT,
     PRIMARY KEY (id),
     CONSTRAINT uk_group_members_user UNIQUE (group_id, user_id),

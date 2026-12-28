@@ -11,7 +11,8 @@ test("keeps a path inside the app", () => {
 
 test("never leaves the app", () => {
     for (const value of ["https://example.com", "//example.com", "/\\example.com", "/\t/example.com",
-        "javascript:alert(1)", "example.com", "", null, undefined]) {
+        "javascript:alert(1)", "/.//example.com", "/..//example.com", "/a/..//example.com", "/%2e//example.com",
+        "/./\\example.com", "example.com", "", null, undefined]) {
         assert.equal(safeNextPath(value, ORIGIN), "/", String(value));
     }
 });

@@ -14,6 +14,8 @@ export default function MembersPage() {
     const { group, isLeader, reload: reloadGroups } = useGroup();
     const members = useGroupResource("members");
     const [form, setForm] = useState(EMPTY_FORM);
+    // Changes when the server turned the invite link off, so the panel loads again
+    const [inviteVersion, setInviteVersion] = useState(0);
     const edited = members.items.find((member) => member.id === form.id);
     const active = members.items.filter((member) => member.active);
 
@@ -43,12 +45,17 @@ export default function MembersPage() {
         () => api.put(`${url(member)}/role`, { role }));
 
     const unlink = (member) => act(member,
-        `Unlink the account from ${member.name}? That person loses access, but the name and attendance stay.`,
+        `Unlink the account from ${member.name}? That person loses access, but the name and attendance stay. `
+            + "While the invite link is on, they can use it to choose a name again.",
         () => api.post(`${url(member)}/unlink`));
 
     const remove = (member) => act(member,
-        `Remove ${member.name} from the group? Their attendance history is kept.`,
-        () => api.delete(url(member)));
+        `Remove ${member.name} from the group? Their attendance history is kept.${
+            member.hasAccount ? " The invite link is turned off, so they cannot come back with it." : ""}`,
+        async () => {
+            await api.delete(url(member));
+            setInviteVersion((version) => version + 1);
+        });
 
     const restore = (member) => act(member, null, () => api.post(`${url(member)}/restore`));
 
@@ -57,7 +64,7 @@ export default function MembersPage() {
             <PageHeader title="Members" note={countLabel(active.length, "member")} />
             <Notice message={members.error} onDismiss={() => members.setError(null)} />
 
-            {isLeader && <InvitePanel />}
+            {isLeader && <InvitePanel key={inviteVersion} />}
 
             {isLeader ? (
                 <form className="editor" onSubmit={handleSubmit}>

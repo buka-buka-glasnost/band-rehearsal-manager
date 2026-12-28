@@ -88,7 +88,7 @@ sequenceDiagram
     A-->>C: 200 [...]
 ```
 
-**Access token**: a JWT signed with HMAC-SHA512. It carries the username (`sub`) and the issue and expiry times. `JwtAuthenticationFilter` checks the signature and expiry on every request and loads the user. The token holds no rights: those are read from the database for every request, so removing someone from a group takes effect immediately.
+**Access token**: a JWT signed with HMAC-SHA512. It carries the username (`sub`) and the issue and expiry times. `JwtAuthenticationFilter` checks the signature and expiry on every request and loads the user. The token holds no rights: those are read from the database for every request, so removing someone from a group takes effect immediately. It also turns off the group's invite link.
 
 **Refresh token**: 256 random bits, not a JWT. The database stores only its SHA-256 hash with an expiry date and a `revoked` flag. `/auth/refresh` revokes the token it receives and returns a new pair. If a revoked token is used again, it was probably copied, so all of that user's refresh tokens are revoked.
 

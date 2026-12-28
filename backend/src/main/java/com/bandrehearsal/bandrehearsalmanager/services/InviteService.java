@@ -75,7 +75,7 @@ public class InviteService implements IInviteService {
     @Transactional
     public void revoke(Long groupId, String username) {
         access.requireLeader(groupId, username);
-        inviteRepository.deleteById(groupId);
+        inviteRepository.revoke(groupId);
     }
 
     @Override

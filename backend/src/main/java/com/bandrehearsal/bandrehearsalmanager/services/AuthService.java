@@ -23,6 +23,7 @@ import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.Optional;
 
 @Service
 public class AuthService implements IAuthService {
@@ -62,7 +63,11 @@ public class AuthService implements IAuthService {
     @Override
     @Transactional
     public AuthResponse login(LoginRequest request) {
-        AppUser user = userRepository.findByUsername(request.username())
+        // Nobody can have a username outside the pattern. Asking the database would even fail for Cyrillic
+        // when the users table is latin1, as it is in databases created by an older MariaDB.
+        AppUser user = Optional.of(request.username())
+                .filter(username -> username.matches(RegisterRequest.USERNAME_PATTERN))
+                .flatMap(userRepository::findByUsername)
                 .filter(candidate -> passwordEncoder.matches(request.password(), candidate.getPassword()))
                 // Same message for unknown user and wrong password, so usernames cannot be probed
                 .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
