@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "1425e7d6-2e31-55c4-beea-8ed5247fc7dc",
     "name": "Band Rehearsal Manager API",
-    "description": "REST API for scheduling band rehearsals, secured with JWT.\n\n**Start here:** run *Auth / Log in (admin)*. It stores the access and refresh tokens in collection variables, and every other request sends `Authorization: Bearer {{accessToken}}` automatically. A collection script refreshes the access token before it expires.\n\n**Roles:** `USER` can call every GET endpoint. `ADMIN` can also create, update and delete. Demo accounts: admin / admin123 and user / user123.\n\n**Errors** are RFC 9457 problem details: `{ type, title, status, detail, instance }`, plus `errors` with one message per field for validation failures.\n\nEvery request has saved example responses, including the error cases.",
+    "description": "REST API for scheduling rehearsals of bands, ensembles and choirs, secured with JWT.\n\n**Start here:** run *Auth / Log in (admin)*. It stores the access and refresh tokens in collection variables, and every other request sends `Authorization: Bearer {{accessToken}}` automatically. A collection script refreshes the access token before it expires.\n\n**Rights** belong to a group, not to an account. Members can see everything in their group, leaders can also change it, and everyone else gets 404. Run *Groups / Create group* first: it stores `groupId`, and the other *Create* requests store the ids that follow. Demo accounts: admin / admin123 leads the demo group, user / user123 is a member of it.\n\n**Errors** are RFC 9457 problem details: `{ type, title, status, detail, instance }`, plus `errors` with one message per field for validation failures.\n\nEvery request has saved example responses, including the error cases.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -70,6 +70,36 @@
       "key": "refreshToken",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "groupId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "memberId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "roomId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "rehearsalId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "attendanceId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "inviteToken",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -109,7 +139,7 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "Logs in as the demo ADMIN account and stores both tokens in collection variables."
+            "description": "Logs in as the demo account that leads the demo group and stores both tokens in collection variables."
           },
           "response": [
             {
@@ -143,8 +173,7 @@
                 },
                 "auth": {
                   "type": "noauth"
-                },
-                "description": "Logs in as the demo ADMIN account and stores both tokens in collection variables."
+                }
               },
               "status": "OK",
               "code": 200,
@@ -155,7 +184,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"accessToken\": \"eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZG1pbiIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5MjQ4ODAwMCwiZXhwIjoxNzkyNDg4OTAwfQ.sQOv0BGbz7lvZgXCDPcQ2FdZZjqo7ucryBxpRdsgj7lduCxcFWCFrNXBpwLtpX17a62I8KGg-P6hNJUXIwGDwA\",\n  \"refreshToken\": \"kLGyhgQ_G3YS5CPHRgj16i9nY0BQfwtnIZsg0J_Ed3s\",\n  \"tokenType\": \"Bearer\",\n  \"expiresIn\": 900,\n  \"username\": \"admin\",\n  \"role\": \"ADMIN\"\n}"
+              "body": "{\n  \"accessToken\": \"eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZG1pbiIsImlhdCI6MTc5ODQ3MDAzNywiZXhwIjoxNzk4NDcwOTM3fQ.b_nxLrU2AOhSVTg2i-75TwEJsVa2vbya177Vsr3WdMLW-GwqubWvtITIR6rqWZW5_iXm-oxV30-fWKnxLWh1WA\",\n  \"refreshToken\": \"kLGyhgQ_G3YS5CPHRgj16i9nY0BQfwtnIZsg0J_Ed3s\",\n  \"tokenType\": \"Bearer\",\n  \"expiresIn\": 900,\n  \"username\": \"admin\"\n}"
             },
             {
               "name": "401 Wrong password",
@@ -222,7 +251,7 @@
           ]
         },
         {
-          "name": "Log in (user, read-only)",
+          "name": "Log in (user)",
           "request": {
             "method": "POST",
             "header": [
@@ -253,7 +282,7 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "Logs in as the demo USER account. Its token can read everything; POST, PUT and DELETE return 403."
+            "description": "Logs in as the demo account that is an ordinary member of the demo group. Changes in that group return 403."
           },
           "response": [
             {
@@ -287,8 +316,7 @@
                 },
                 "auth": {
                   "type": "noauth"
-                },
-                "description": "Logs in as the demo USER account. Its token can read everything; POST, PUT and DELETE return 403."
+                }
               },
               "status": "OK",
               "code": 200,
@@ -299,7 +327,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"accessToken\": \"eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJ1c2VyIiwicm9sZSI6IlVTRVIiLCJpYXQiOjE3OTI0ODgwMDAsImV4cCI6MTc5MjQ4ODkwMH0.E5AjqZal7zJd5DmozUIaBWH77wxJvbs6IU2mhu4e2PJ2dcHp82g5Om6Vel5w04sEVIUtDXuKf9PEpX_OQwtahQ\",\n  \"refreshToken\": \"xsKJ5J6cBbIUWGA4e3O8sY30P7CaHkpKlxPHbIi7VBs\",\n  \"tokenType\": \"Bearer\",\n  \"expiresIn\": 900,\n  \"username\": \"user\",\n  \"role\": \"USER\"\n}"
+              "body": "{\n  \"accessToken\": \"eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJ1c2VyIiwiaWF0IjoxNzk4NDcwMDM3LCJleHAiOjE3OTg0NzA5Mzd9.DJlYJH_jiiPPEKbYGCumcS1_sD3WBPGCr-HjJVYt7jHem8nvbIgEHmuLFNGMt0-tCEIBNR_7RQhtGYP2lYg5qg\",\n  \"refreshToken\": \"xsKJ5J6cBbIUWGA4e3O8sY30P7CaHkpKlxPHbIi7VBs\",\n  \"tokenType\": \"Bearer\",\n  \"expiresIn\": 900,\n  \"username\": \"user\"\n}"
             }
           ],
           "event": [
@@ -353,7 +381,7 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "Creates an account with the USER role and logs it in."
+            "description": "Creates an account and logs it in. The account has no groups yet."
           },
           "response": [
             {
@@ -387,8 +415,7 @@
                 },
                 "auth": {
                   "type": "noauth"
-                },
-                "description": "Creates an account with the USER role and logs it in."
+                }
               },
               "status": "Created",
               "code": 201,
@@ -399,7 +426,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"accessToken\": \"eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJkcnVtbWVyLmFuYSIsInJvbGUiOiJVU0VSIiwiaWF0IjoxNzkyNDg4MDAwLCJleHAiOjE3OTI0ODg5MDB9.iQU9pcNkQGr14uifE8AUERFUTqccUNAtbXked-mmaRbweRq5hWPmWu8n8oF3eT2-w3plvTaWWQj8pneiSUAasA\",\n  \"refreshToken\": \"poDRyZi1k_Q97oTX9tc_GcXEmH7KYc3incxDV3qiVE0\",\n  \"tokenType\": \"Bearer\",\n  \"expiresIn\": 900,\n  \"username\": \"drummer.ana\",\n  \"role\": \"USER\"\n}"
+              "body": "{\n  \"accessToken\": \"eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZG1pbiIsImlhdCI6MTc5ODQ3MDAzNywiZXhwIjoxNzk4NDcwOTM3fQ.b_nxLrU2AOhSVTg2i-75TwEJsVa2vbya177Vsr3WdMLW-GwqubWvtITIR6rqWZW5_iXm-oxV30-fWKnxLWh1WA\",\n  \"refreshToken\": \"poDRyZi1k_Q97oTX9tc_GcXEmH7KYc3incxDV3qiVE0\",\n  \"tokenType\": \"Bearer\",\n  \"expiresIn\": 900,\n  \"username\": \"drummer.ana\"\n}"
             },
             {
               "name": "409 Username taken",
@@ -432,8 +459,7 @@
                 },
                 "auth": {
                   "type": "noauth"
-                },
-                "description": "Creates an account with the USER role and logs it in."
+                }
               },
               "status": "Conflict",
               "code": 409,
@@ -576,8 +602,7 @@
                 },
                 "auth": {
                   "type": "noauth"
-                },
-                "description": "Exchanges the refresh token for a new access token and a new refresh token. The old refresh token is revoked (rotation). Sending an already used token again revokes every session of that user (reuse detection)."
+                }
               },
               "status": "OK",
               "code": 200,
@@ -588,7 +613,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"accessToken\": \"eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZG1pbiIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5MjQ4ODkwMCwiZXhwIjoxNzkyNDg5ODAwfQ.XLDf8xbsNLrE8gswjGlhCLprwxTtVeXTp-CaVWkAY78pNHPAa6PZH2qctnnmBCUN9TO43qM0zenF_ziFdZy-rQ\",\n  \"refreshToken\": \"u6hqHhedxpsv9LkTBqEASjjI64ooCUethYz70a9wu_Q\",\n  \"tokenType\": \"Bearer\",\n  \"expiresIn\": 900,\n  \"username\": \"admin\",\n  \"role\": \"ADMIN\"\n}"
+              "body": "{\n  \"accessToken\": \"eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZG1pbiIsImlhdCI6MTc5ODQ3MDAzNywiZXhwIjoxNzk4NDcwOTM3fQ.b_nxLrU2AOhSVTg2i-75TwEJsVa2vbya177Vsr3WdMLW-GwqubWvtITIR6rqWZW5_iXm-oxV30-fWKnxLWh1WA\",\n  \"refreshToken\": \"u6hqHhedxpsv9LkTBqEASjjI64ooCUethYz70a9wu_Q\",\n  \"tokenType\": \"Bearer\",\n  \"expiresIn\": 900,\n  \"username\": \"admin\"\n}"
             },
             {
               "name": "401 Token already used",
@@ -621,8 +646,7 @@
                 },
                 "auth": {
                   "type": "noauth"
-                },
-                "description": "Exchanges the refresh token for a new access token and a new refresh token. The old refresh token is revoked (rotation). Sending an already used token again revokes every session of that user (reuse detection)."
+                }
               },
               "status": "Unauthorized",
               "code": 401,
@@ -666,8 +690,7 @@
                 },
                 "auth": {
                   "type": "noauth"
-                },
-                "description": "Exchanges the refresh token for a new access token and a new refresh token. The old refresh token is revoked (rotation). Sending an already used token again revokes every session of that user (reuse detection)."
+                }
               },
               "status": "Unauthorized",
               "code": 401,
@@ -715,7 +738,7 @@
                 "me"
               ]
             },
-            "description": "Returns the user and role from the access token."
+            "description": "Returns the user the access token belongs to."
           },
           "response": [
             {
@@ -732,8 +755,7 @@
                     "auth",
                     "me"
                   ]
-                },
-                "description": "Returns the user and role from the access token."
+                }
               },
               "status": "OK",
               "code": 200,
@@ -744,7 +766,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"username\": \"admin\",\n  \"role\": \"ADMIN\"\n}"
+              "body": "{\n  \"username\": \"admin\"\n}"
             },
             {
               "name": "401 Expired access token",
@@ -760,8 +782,7 @@
                     "auth",
                     "me"
                   ]
-                },
-                "description": "Returns the user and role from the access token."
+                }
               },
               "status": "Unauthorized",
               "code": 401,
@@ -846,8 +867,7 @@
                 },
                 "auth": {
                   "type": "noauth"
-                },
-                "description": "Revokes the refresh token. The access token stays valid until it expires (at most 15 minutes)."
+                }
               },
               "status": "No Content",
               "code": 204,
@@ -872,164 +892,10 @@
       ]
     },
     {
-      "name": "Bands",
-      "description": "Bands. A band has many rehearsals (OneToMany) and many musicians (ManyToMany).",
+      "name": "Groups",
       "item": [
         {
-          "name": "Get all bands",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/band/get-list",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "band",
-                "get-list"
-              ]
-            }
-          },
-          "response": [
-            {
-              "name": "200 List",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/band/get-list",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "band",
-                    "get-list"
-                  ]
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"name\": \"Nocturnal Paroxysms\",\n    \"genre\": \"Ambient\",\n    \"foundedYear\": 2020\n  },\n  {\n    \"id\": 4,\n    \"name\": \"Plastic Elastic Fantastic\",\n    \"genre\": \"Gothic Turbo Folk\",\n    \"foundedYear\": 2012\n  },\n  {\n    \"id\": 8,\n    \"name\": \"Bebop Bureaucracy\",\n    \"genre\": \"Free Jazz\",\n    \"foundedYear\": 2023\n  }\n]"
-            },
-            {
-              "name": "401 No token",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/band/get-list",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "band",
-                    "get-list"
-                  ]
-                }
-              },
-              "status": "Unauthorized",
-              "code": 401,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/problem+json"
-                },
-                {
-                  "key": "WWW-Authenticate",
-                  "value": "Bearer"
-                }
-              ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"detail\": \"Authentication is required to access this resource\",\n  \"instance\": \"/band/get-list\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Get band by id",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/band/get/1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "band",
-                "get",
-                "1"
-              ]
-            }
-          },
-          "response": [
-            {
-              "name": "200 Band",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/band/get/1",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "band",
-                    "get",
-                    "1"
-                  ]
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"id\": 1,\n  \"name\": \"Nocturnal Paroxysms\",\n  \"genre\": \"Ambient\",\n  \"foundedYear\": 2020\n}"
-            },
-            {
-              "name": "404 Not found",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/band/get/999",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "band",
-                    "get",
-                    "999"
-                  ]
-                }
-              },
-              "status": "Not Found",
-              "code": 404,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/problem+json"
-                }
-              ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"detail\": \"Band with id 999 not found\",\n  \"instance\": \"/band/get/999\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Create band",
+          "name": "Create group",
           "request": {
             "method": "POST",
             "header": [
@@ -1039,25 +905,24 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/band/create",
+              "raw": "{{baseUrl}}/groups",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "band",
-                "create"
+                "groups"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Fuzz Committee\",\n  \"genre\": \"Stoner Rock\",\n  \"foundedYear\": 2019\n}",
+              "raw": "{\n  \"name\": \"KUD Izvor\",\n  \"type\": \"FOLK_ENSEMBLE\",\n  \"genre\": \"Folk\",\n  \"foundedYear\": 1978,\n  \"myName\": \"Ana\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "ADMIN only."
+            "description": "Anyone with an account can create a group and becomes its leader. Stores `groupId` for the other requests. `type` is `BAND`, `FOLK_ENSEMBLE`, `CHOIR`, `ORCHESTRA` or `OTHER`."
           },
           "response": [
             {
@@ -1071,25 +936,23 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/band/create",
+                  "raw": "{{baseUrl}}/groups",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "band",
-                    "create"
+                    "groups"
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"name\": \"Fuzz Committee\",\n  \"genre\": \"Stoner Rock\",\n  \"foundedYear\": 2019\n}",
+                  "raw": "{\n  \"name\": \"KUD Izvor\",\n  \"type\": \"FOLK_ENSEMBLE\",\n  \"genre\": \"Folk\",\n  \"foundedYear\": 1978,\n  \"myName\": \"Ana\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
-                },
-                "description": "ADMIN only."
+                }
               },
               "status": "Created",
               "code": 201,
@@ -1100,7 +963,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 9,\n  \"name\": \"Fuzz Committee\",\n  \"genre\": \"Stoner Rock\",\n  \"foundedYear\": 2019\n}"
+              "body": "{\n  \"id\": 2,\n  \"name\": \"KUD Izvor\",\n  \"type\": \"FOLK_ENSEMBLE\",\n  \"genre\": \"Folk\",\n  \"foundedYear\": 1978,\n  \"myRole\": \"LEADER\",\n  \"myMemberId\": 5\n}"
             },
             {
               "name": "400 Validation failed",
@@ -1113,18 +976,17 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/band/create",
+                  "raw": "{{baseUrl}}/groups",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "band",
-                    "create"
+                    "groups"
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"name\": \"\",\n  \"genre\": \"Rock\",\n  \"foundedYear\": 1800\n}",
+                  "raw": "{\n  \"name\": \"\",\n  \"type\": \"FOLK_ENSEMBLE\",\n  \"genre\": \"Folk\",\n  \"foundedYear\": 1978,\n  \"myName\": \"Ana\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1141,114 +1003,52 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"detail\": \"Validation failed\",\n  \"instance\": \"/band/create\",\n  \"errors\": {\n    \"name\": \"Name is required\",\n    \"foundedYear\": \"Founded year must be 1900 or later\"\n  }\n}"
-            },
+              "body": "{\n  \"detail\": \"Validation failed\",\n  \"instance\": \"/groups\",\n  \"status\": 400,\n  \"title\": \"Bad Request\",\n  \"errors\": {\n    \"name\": \"Name is required\"\n  }\n}"
+            }
+          ],
+          "event": [
             {
-              "name": "403 Read-only user",
-              "originalRequest": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/band/create",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "band",
-                    "create"
-                  ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"name\": \"Fuzz Committee\",\n  \"genre\": \"Stoner Rock\",\n  \"foundedYear\": 2019\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "ADMIN only."
-              },
-              "status": "Forbidden",
-              "code": 403,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/problem+json"
-                }
-              ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"detail\": \"Your role does not allow this operation\",\n  \"instance\": \"/band/create\"\n}"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"groupId\", pm.response.json().id);"
+                ]
+              }
             }
           ]
         },
         {
-          "name": "Update band",
+          "name": "My groups",
           "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "method": "GET",
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/band/update",
+              "raw": "{{baseUrl}}/groups",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "band",
-                "update"
+                "groups"
               ]
             },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"id\": 9,\n  \"name\": \"Fuzz Committee\",\n  \"genre\": \"Desert Rock\",\n  \"foundedYear\": 2019\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "description": "ADMIN only. The id goes in the body."
+            "description": "Only the groups the user is an active member of."
           },
           "response": [
             {
-              "name": "200 Updated",
+              "name": "200 OK",
               "originalRequest": {
-                "method": "PUT",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
+                "method": "GET",
+                "header": [],
                 "url": {
-                  "raw": "{{baseUrl}}/band/update",
+                  "raw": "{{baseUrl}}/groups",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "band",
-                    "update"
+                    "groups"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"id\": 9,\n  \"name\": \"Fuzz Committee\",\n  \"genre\": \"Desert Rock\",\n  \"foundedYear\": 2019\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "ADMIN only. The id goes in the body."
+                }
               },
               "status": "OK",
               "code": 200,
@@ -1259,38 +1059,70 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 9,\n  \"name\": \"Fuzz Committee\",\n  \"genre\": \"Desert Rock\",\n  \"foundedYear\": 2019\n}"
+              "body": "[\n  {\n    \"id\": 2,\n    \"name\": \"KUD Izvor\",\n    \"type\": \"FOLK_ENSEMBLE\",\n    \"genre\": \"Folk\",\n    \"foundedYear\": 1978,\n    \"myRole\": \"LEADER\",\n    \"myMemberId\": 5\n  },\n  {\n    \"id\": 1,\n    \"name\": \"Plastic Elastic Fantastic\",\n    \"type\": \"BAND\",\n    \"genre\": \"Gothic Turbo Folk\",\n    \"foundedYear\": 2012,\n    \"myRole\": \"LEADER\",\n    \"myMemberId\": 1\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get group",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/groups/{{groupId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups",
+                "{{groupId}}"
+              ]
             },
+            "description": "A group the user is not a member of looks the same as one that does not exist."
+          },
+          "response": [
             {
-              "name": "404 Not found",
+              "name": "200 OK",
               "originalRequest": {
-                "method": "PUT",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
+                "method": "GET",
+                "header": [],
                 "url": {
-                  "raw": "{{baseUrl}}/band/update",
+                  "raw": "{{baseUrl}}/groups/{{groupId}}",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "band",
-                    "update"
+                    "groups",
+                    "{{groupId}}"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"id\": 9,\n  \"name\": \"Fuzz Committee\",\n  \"genre\": \"Desert Rock\",\n  \"foundedYear\": 2019\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "ADMIN only. The id goes in the body."
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 2,\n  \"name\": \"KUD Izvor\",\n  \"type\": \"FOLK_ENSEMBLE\",\n  \"genre\": \"Folk\",\n  \"foundedYear\": 1978,\n  \"myRole\": \"LEADER\",\n  \"myMemberId\": 5\n}"
+            },
+            {
+              "name": "404 Not a member",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/groups/{{groupId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "groups",
+                    "{{groupId}}"
+                  ]
+                }
               },
               "status": "Not Found",
               "code": 404,
@@ -1301,67 +1133,118 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"detail\": \"Band with id 9 not found\",\n  \"instance\": \"/band/update\"\n}"
+              "body": "{\n  \"detail\": \"Group with id 2 not found\",\n  \"instance\": \"/groups/2\",\n  \"status\": 404,\n  \"title\": \"Not Found\"\n}"
             }
           ]
         },
         {
-          "name": "Delete band",
+          "name": "Update group",
           "request": {
-            "method": "DELETE",
-            "header": [],
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": "{{baseUrl}}/band/delete/9",
+              "raw": "{{baseUrl}}/groups/{{groupId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "band",
-                "delete",
-                "9"
+                "groups",
+                "{{groupId}}"
               ]
             },
-            "description": "ADMIN only."
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"KUD Izvor\",\n  \"type\": \"FOLK_ENSEMBLE\",\n  \"genre\": \"Folk dance\",\n  \"foundedYear\": 1978\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Leaders only."
           },
           "response": [
             {
-              "name": "204 Deleted",
+              "name": "200 OK",
               "originalRequest": {
-                "method": "DELETE",
-                "header": [],
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
                 "url": {
-                  "raw": "{{baseUrl}}/band/delete/9",
+                  "raw": "{{baseUrl}}/groups/{{groupId}}",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "band",
-                    "delete",
-                    "9"
+                    "groups",
+                    "{{groupId}}"
                   ]
                 },
-                "description": "ADMIN only."
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"KUD Izvor\",\n  \"type\": \"FOLK_ENSEMBLE\",\n  \"genre\": \"Folk dance\",\n  \"foundedYear\": 1978\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
               },
-              "status": "No Content",
-              "code": 204,
-              "_postman_previewlanguage": "text",
-              "header": [],
-              "body": ""
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 2,\n  \"name\": \"KUD Izvor\",\n  \"type\": \"FOLK_ENSEMBLE\",\n  \"genre\": \"Folk dance\",\n  \"foundedYear\": 1978,\n  \"myRole\": \"LEADER\",\n  \"myMemberId\": 5\n}"
+            }
+          ]
+        },
+        {
+          "name": "Leave group",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/groups/{{groupId}}/leave",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups",
+                "{{groupId}}",
+                "leave"
+              ]
             },
+            "description": "Any member. The last leader has to make someone else a leader first."
+          },
+          "response": [
             {
-              "name": "409 Still referenced",
+              "name": "409 Last leader",
               "originalRequest": {
-                "method": "DELETE",
+                "method": "POST",
                 "header": [],
                 "url": {
-                  "raw": "{{baseUrl}}/band/delete/1",
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/leave",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "band",
-                    "delete",
-                    "1"
+                    "groups",
+                    "{{groupId}}",
+                    "leave"
                   ]
                 }
               },
@@ -1374,171 +1257,58 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"detail\": \"Band 'Nocturnal Paroxysms' has rehearsals; delete them first\",\n  \"instance\": \"/band/delete/1\"\n}"
+              "body": "{\n  \"detail\": \"A group needs at least one leader\",\n  \"instance\": \"/groups/2/leave\",\n  \"status\": 409,\n  \"title\": \"Conflict\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete group",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/groups/{{groupId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups",
+                "{{groupId}}"
+              ]
+            },
+            "description": "Leaders only. 409 while the group has rehearsals."
+          },
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/groups/{{groupId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "groups",
+                    "{{groupId}}"
+                  ]
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": []
             }
           ]
         }
       ]
     },
     {
-      "name": "Musicians",
-      "description": "Musicians. The bands list is the ManyToMany relation: send band ids, get full bands back.",
+      "name": "Members",
       "item": [
         {
-          "name": "Get all musicians",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/musician/get-list",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "musician",
-                "get-list"
-              ]
-            }
-          },
-          "response": [
-            {
-              "name": "200 List",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/musician/get-list",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "musician",
-                    "get-list"
-                  ]
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"name\": \"Mike Muscala\",\n    \"instrument\": \"Bassoon\",\n    \"bands\": [\n      {\n        \"id\": 8,\n        \"name\": \"Bebop Bureaucracy\",\n        \"genre\": \"Free Jazz\",\n        \"foundedYear\": 2023\n      },\n      {\n        \"id\": 1,\n        \"name\": \"Nocturnal Paroxysms\",\n        \"genre\": \"Ambient\",\n        \"foundedYear\": 2020\n      }\n    ]\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Johnny Jackal\",\n    \"instrument\": \"Harp\",\n    \"bands\": [\n      {\n        \"id\": 4,\n        \"name\": \"Plastic Elastic Fantastic\",\n        \"genre\": \"Gothic Turbo Folk\",\n        \"foundedYear\": 2012\n      }\n    ]\n  }\n]"
-            },
-            {
-              "name": "401 No token",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/musician/get-list",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "musician",
-                    "get-list"
-                  ]
-                }
-              },
-              "status": "Unauthorized",
-              "code": 401,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/problem+json"
-                },
-                {
-                  "key": "WWW-Authenticate",
-                  "value": "Bearer"
-                }
-              ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"detail\": \"Authentication is required to access this resource\",\n  \"instance\": \"/musician/get-list\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Get musician by id",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/musician/get/1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "musician",
-                "get",
-                "1"
-              ]
-            }
-          },
-          "response": [
-            {
-              "name": "200 Musician",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/musician/get/1",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "musician",
-                    "get",
-                    "1"
-                  ]
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"id\": 1,\n  \"name\": \"Mike Muscala\",\n  \"instrument\": \"Bassoon\",\n  \"bands\": [\n    {\n      \"id\": 8,\n      \"name\": \"Bebop Bureaucracy\",\n      \"genre\": \"Free Jazz\",\n      \"foundedYear\": 2023\n    },\n    {\n      \"id\": 1,\n      \"name\": \"Nocturnal Paroxysms\",\n      \"genre\": \"Ambient\",\n      \"foundedYear\": 2020\n    }\n  ]\n}"
-            },
-            {
-              "name": "404 Not found",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/musician/get/999",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "musician",
-                    "get",
-                    "999"
-                  ]
-                }
-              },
-              "status": "Not Found",
-              "code": 404,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/problem+json"
-                }
-              ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"detail\": \"Musician with id 999 not found\",\n  \"instance\": \"/musician/get/999\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Create musician",
+          "name": "Add member",
           "request": {
             "method": "POST",
             "header": [
@@ -1548,25 +1318,26 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/musician/create",
+              "raw": "{{baseUrl}}/groups/{{groupId}}/members",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "musician",
-                "create"
+                "groups",
+                "{{groupId}}",
+                "members"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Ana Drummer\",\n  \"instrument\": \"Drums\",\n  \"bands\": [\n    {\n      \"id\": 1\n    },\n    {\n      \"id\": 4\n    }\n  ]\n}",
+              "raw": "{\n  \"name\": \"Marko\",\n  \"instrument\": \"Tapan\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "ADMIN only."
+            "description": "Leaders only. Adds someone without an account; they can claim the name later through the invite link. Stores `memberId`."
           },
           "response": [
             {
@@ -1580,25 +1351,25 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/musician/create",
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/members",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "musician",
-                    "create"
+                    "groups",
+                    "{{groupId}}",
+                    "members"
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"name\": \"Ana Drummer\",\n  \"instrument\": \"Drums\",\n  \"bands\": [\n    {\n      \"id\": 1\n    },\n    {\n      \"id\": 4\n    }\n  ]\n}",
+                  "raw": "{\n  \"name\": \"Marko\",\n  \"instrument\": \"Tapan\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
-                },
-                "description": "ADMIN only."
+                }
               },
               "status": "Created",
               "code": 201,
@@ -1609,10 +1380,676 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 5,\n  \"name\": \"Ana Drummer\",\n  \"instrument\": \"Drums\",\n  \"bands\": [\n    {\n      \"id\": 1,\n      \"name\": \"Nocturnal Paroxysms\",\n      \"genre\": \"Ambient\",\n      \"foundedYear\": 2020\n    },\n    {\n      \"id\": 4,\n      \"name\": \"Plastic Elastic Fantastic\",\n      \"genre\": \"Gothic Turbo Folk\",\n      \"foundedYear\": 2012\n    }\n  ]\n}"
+              "body": "{\n  \"id\": 6,\n  \"name\": \"Marko\",\n  \"instrument\": \"Tapan\",\n  \"role\": \"MEMBER\",\n  \"hasAccount\": false,\n  \"active\": true\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"memberId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get members",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/groups/{{groupId}}/members",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups",
+                "{{groupId}}",
+                "members"
+              ]
+            },
+            "description": "Any member. Former members have `active: false`."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/members",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "groups",
+                    "{{groupId}}",
+                    "members"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": 5,\n    \"name\": \"Ana\",\n    \"instrument\": null,\n    \"role\": \"LEADER\",\n    \"hasAccount\": true,\n    \"active\": true\n  },\n  {\n    \"id\": 6,\n    \"name\": \"Marko\",\n    \"instrument\": \"Tapan\",\n    \"role\": \"MEMBER\",\n    \"hasAccount\": false,\n    \"active\": true\n  }\n]"
             },
             {
-              "name": "400 Unknown band",
+              "name": "404 Not a member",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/members",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "groups",
+                    "{{groupId}}",
+                    "members"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"detail\": \"Group with id 2 not found\",\n  \"instance\": \"/groups/2/members\",\n  \"status\": 404,\n  \"title\": \"Not Found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update member",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/groups/{{groupId}}/members/{{memberId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups",
+                "{{groupId}}",
+                "members",
+                "{{memberId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Marko\",\n  \"instrument\": \"Accordion\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Leaders only."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/members/{{memberId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "groups",
+                    "{{groupId}}",
+                    "members",
+                    "{{memberId}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Marko\",\n  \"instrument\": \"Accordion\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 6,\n  \"name\": \"Marko\",\n  \"instrument\": \"Accordion\",\n  \"role\": \"MEMBER\",\n  \"hasAccount\": false,\n  \"active\": true\n}"
+            }
+          ]
+        },
+        {
+          "name": "Change role",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/groups/{{groupId}}/members/{{memberId}}/role",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups",
+                "{{groupId}}",
+                "members",
+                "{{memberId}}",
+                "role"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"MEMBER\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Leaders only. `LEADER` or `MEMBER`; the member needs an account, and a group always keeps at least one leader."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/members/{{memberId}}/role",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "groups",
+                    "{{groupId}}",
+                    "members",
+                    "{{memberId}}",
+                    "role"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"role\": \"MEMBER\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 6,\n  \"name\": \"Marko\",\n  \"instrument\": \"Accordion\",\n  \"role\": \"MEMBER\",\n  \"hasAccount\": true,\n  \"active\": true\n}"
+            },
+            {
+              "name": "403 Members cannot change anything",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/members/{{memberId}}/role",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "groups",
+                    "{{groupId}}",
+                    "members",
+                    "{{memberId}}",
+                    "role"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"role\": \"MEMBER\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"detail\": \"Only a leader of the group can do this\",\n  \"instance\": \"/groups/2/members/6/role\",\n  \"status\": 403,\n  \"title\": \"Forbidden\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Unlink account",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/groups/{{groupId}}/members/{{memberId}}/unlink",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups",
+                "{{groupId}}",
+                "members",
+                "{{memberId}}",
+                "unlink"
+              ]
+            },
+            "description": "Leaders only. The person loses access; the name and attendance stay."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/members/{{memberId}}/unlink",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "groups",
+                    "{{groupId}}",
+                    "members",
+                    "{{memberId}}",
+                    "unlink"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 6,\n  \"name\": \"Marko\",\n  \"instrument\": \"Accordion\",\n  \"role\": \"MEMBER\",\n  \"hasAccount\": false,\n  \"active\": true\n}"
+            }
+          ]
+        },
+        {
+          "name": "Remove member",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/groups/{{groupId}}/members/{{memberId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups",
+                "{{groupId}}",
+                "members",
+                "{{memberId}}"
+              ]
+            },
+            "description": "Leaders only. Keeps the attendance history and marks the member as former."
+          },
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/members/{{memberId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "groups",
+                    "{{groupId}}",
+                    "members",
+                    "{{memberId}}"
+                  ]
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": []
+            }
+          ]
+        },
+        {
+          "name": "Restore member",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/groups/{{groupId}}/members/{{memberId}}/restore",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups",
+                "{{groupId}}",
+                "members",
+                "{{memberId}}",
+                "restore"
+              ]
+            },
+            "description": "Leaders only."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/members/{{memberId}}/restore",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "groups",
+                    "{{groupId}}",
+                    "members",
+                    "{{memberId}}",
+                    "restore"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 6,\n  \"name\": \"Marko\",\n  \"instrument\": \"Accordion\",\n  \"role\": \"MEMBER\",\n  \"hasAccount\": false,\n  \"active\": true\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Invites",
+      "item": [
+        {
+          "name": "Create invite link",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/groups/{{groupId}}/invite",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups",
+                "{{groupId}}",
+                "invite"
+              ]
+            },
+            "description": "Leaders only. Works for 7 days; a new link replaces the old one. Stores `inviteToken`."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/invite",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "groups",
+                    "{{groupId}}",
+                    "invite"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"token\": \"NFdkVx4GXc9-ji2XD4gG2yoY-bOWIoALV4vJT0bP4TQ\",\n  \"expiresAt\": \"2027-01-04T15:00:38.263438400Z\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"inviteToken\", pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get invite link",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/groups/{{groupId}}/invite",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups",
+                "{{groupId}}",
+                "invite"
+              ]
+            },
+            "description": "Leaders only. 204 when there is no active link."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/invite",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "groups",
+                    "{{groupId}}",
+                    "invite"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"token\": \"NFdkVx4GXc9-ji2XD4gG2yoY-bOWIoALV4vJT0bP4TQ\",\n  \"expiresAt\": \"2027-01-04T15:00:38Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Preview invite",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/invites/{{inviteToken}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "invites",
+                "{{inviteToken}}"
+              ]
+            },
+            "description": "Any logged-in user. Lists the names that nobody has claimed yet."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/invites/{{inviteToken}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "invites",
+                    "{{inviteToken}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"groupId\": 2,\n  \"groupName\": \"KUD Izvor\",\n  \"alreadyMember\": false,\n  \"unclaimed\": [\n    {\n      \"id\": 6,\n      \"name\": \"Marko\",\n      \"instrument\": \"Accordion\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "404 Link expired, replaced or turned off",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/invites/wrong-token",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "invites",
+                    "wrong-token"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"detail\": \"This invite link is no longer valid\",\n  \"instance\": \"/invites/wrong-token\",\n  \"status\": 404,\n  \"title\": \"Not Found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Join group",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/invites/{{inviteToken}}/join",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "invites",
+                "{{inviteToken}}",
+                "join"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"memberId\": {{memberId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Log in as someone who is not in the group yet. Claims an existing name with `memberId`, or adds a new person with `name` and `instrument`."
+          },
+          "response": [
+            {
+              "name": "200 OK",
               "originalRequest": {
                 "method": "POST",
                 "header": [
@@ -1622,18 +2059,228 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/musician/create",
+                  "raw": "{{baseUrl}}/invites/{{inviteToken}}/join",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "musician",
-                    "create"
+                    "invites",
+                    "{{inviteToken}}",
+                    "join"
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"name\": \"Ana Drummer\",\n  \"instrument\": \"Drums\",\n  \"bands\": [\n    {\n      \"id\": 999\n    }\n  ]\n}",
+                  "raw": "{\n  \"memberId\": {{memberId}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 2,\n  \"name\": \"KUD Izvor\",\n  \"type\": \"FOLK_ENSEMBLE\",\n  \"genre\": \"Folk dance\",\n  \"foundedYear\": 1978,\n  \"myRole\": \"MEMBER\",\n  \"myMemberId\": 6\n}"
+            },
+            {
+              "name": "409 Name already claimed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/invites/{{inviteToken}}/join",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "invites",
+                    "{{inviteToken}}",
+                    "join"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"memberId\": {{memberId}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"detail\": \"Someone has already claimed that name\",\n  \"instance\": \"/invites/NFdkVx4GXc9-ji2XD4gG2yoY-bOWIoALV4vJT0bP4TQ/join\",\n  \"status\": 409,\n  \"title\": \"Conflict\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Turn off invite link",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/groups/{{groupId}}/invite",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups",
+                "{{groupId}}",
+                "invite"
+              ]
+            },
+            "description": "Leaders only."
+          },
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/invite",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "groups",
+                    "{{groupId}}",
+                    "invite"
+                  ]
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rooms",
+      "item": [
+        {
+          "name": "Create room",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/groups/{{groupId}}/rooms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups",
+                "{{groupId}}",
+                "rooms"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dom kulture\",\n  \"address\": \"Trg 1, Valjevo\",\n  \"capacity\": 40\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Leaders only. Stores `roomId`."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/rooms",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "groups",
+                    "{{groupId}}",
+                    "rooms"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Dom kulture\",\n  \"address\": \"Trg 1, Valjevo\",\n  \"capacity\": 40\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 2,\n  \"name\": \"Dom kulture\",\n  \"address\": \"Trg 1, Valjevo\",\n  \"capacity\": 40\n}"
+            },
+            {
+              "name": "400 Validation failed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/rooms",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "groups",
+                    "{{groupId}}",
+                    "rooms"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Dom kulture\",\n  \"address\": \"Trg 1\",\n  \"capacity\": 0\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1650,114 +2297,56 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"detail\": \"Unknown band id(s): [999]\",\n  \"instance\": \"/musician/create\"\n}"
-            },
+              "body": "{\n  \"detail\": \"Validation failed\",\n  \"instance\": \"/groups/2/rooms\",\n  \"status\": 400,\n  \"title\": \"Bad Request\",\n  \"errors\": {\n    \"capacity\": \"Capacity must be at least 1\"\n  }\n}"
+            }
+          ],
+          "event": [
             {
-              "name": "403 Read-only user",
-              "originalRequest": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/musician/create",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "musician",
-                    "create"
-                  ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"name\": \"Ana Drummer\",\n  \"instrument\": \"Drums\",\n  \"bands\": [\n    {\n      \"id\": 1\n    },\n    {\n      \"id\": 4\n    }\n  ]\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "ADMIN only."
-              },
-              "status": "Forbidden",
-              "code": 403,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/problem+json"
-                }
-              ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"detail\": \"Your role does not allow this operation\",\n  \"instance\": \"/musician/create\"\n}"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"roomId\", pm.response.json().id);"
+                ]
+              }
             }
           ]
         },
         {
-          "name": "Update musician",
+          "name": "Get rooms",
           "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "method": "GET",
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/musician/update",
+              "raw": "{{baseUrl}}/groups/{{groupId}}/rooms",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "musician",
-                "update"
+                "groups",
+                "{{groupId}}",
+                "rooms"
               ]
             },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"id\": 5,\n  \"name\": \"Ana Drummer\",\n  \"instrument\": \"Drums\",\n  \"bands\": [\n    {\n      \"id\": 8\n    }\n  ]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "description": "ADMIN only. The id goes in the body."
+            "description": "Any member."
           },
           "response": [
             {
-              "name": "200 Updated",
+              "name": "200 OK",
               "originalRequest": {
-                "method": "PUT",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
+                "method": "GET",
+                "header": [],
                 "url": {
-                  "raw": "{{baseUrl}}/musician/update",
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/rooms",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "musician",
-                    "update"
+                    "groups",
+                    "{{groupId}}",
+                    "rooms"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"id\": 5,\n  \"name\": \"Ana Drummer\",\n  \"instrument\": \"Drums\",\n  \"bands\": [\n    {\n      \"id\": 8\n    }\n  ]\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "ADMIN only. The id goes in the body."
+                }
               },
               "status": "OK",
               "code": 200,
@@ -1768,38 +2357,24 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 5,\n  \"name\": \"Ana Drummer\",\n  \"instrument\": \"Drums\",\n  \"bands\": [\n    {\n      \"id\": 8,\n      \"name\": \"Bebop Bureaucracy\",\n      \"genre\": \"Free Jazz\",\n      \"foundedYear\": 2023\n    }\n  ]\n}"
+              "body": "[\n  {\n    \"id\": 2,\n    \"name\": \"Dom kulture\",\n    \"address\": \"Trg 1, Valjevo\",\n    \"capacity\": 40\n  }\n]"
             },
             {
-              "name": "404 Not found",
+              "name": "404 Not a member",
               "originalRequest": {
-                "method": "PUT",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
+                "method": "GET",
+                "header": [],
                 "url": {
-                  "raw": "{{baseUrl}}/musician/update",
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/rooms",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "musician",
-                    "update"
+                    "groups",
+                    "{{groupId}}",
+                    "rooms"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"id\": 5,\n  \"name\": \"Ana Drummer\",\n  \"instrument\": \"Drums\",\n  \"bands\": [\n    {\n      \"id\": 8\n    }\n  ]\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "ADMIN only. The id goes in the body."
+                }
               },
               "status": "Not Found",
               "code": 404,
@@ -1810,67 +2385,147 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"detail\": \"Musician with id 5 not found\",\n  \"instance\": \"/musician/update\"\n}"
+              "body": "{\n  \"detail\": \"Group with id 2 not found\",\n  \"instance\": \"/groups/2/rooms\",\n  \"status\": 404,\n  \"title\": \"Not Found\"\n}"
             }
           ]
         },
         {
-          "name": "Delete musician",
+          "name": "Update room",
           "request": {
-            "method": "DELETE",
-            "header": [],
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": "{{baseUrl}}/musician/delete/5",
+              "raw": "{{baseUrl}}/groups/{{groupId}}/rooms/{{roomId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "musician",
-                "delete",
-                "5"
+                "groups",
+                "{{groupId}}",
+                "rooms",
+                "{{roomId}}"
               ]
             },
-            "description": "ADMIN only."
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dom kulture, velika sala\",\n  \"address\": \"Trg 1, Valjevo\",\n  \"capacity\": 60\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Leaders only."
           },
           "response": [
             {
-              "name": "204 Deleted",
+              "name": "200 OK",
               "originalRequest": {
-                "method": "DELETE",
-                "header": [],
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
                 "url": {
-                  "raw": "{{baseUrl}}/musician/delete/5",
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/rooms/{{roomId}}",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "musician",
-                    "delete",
-                    "5"
+                    "groups",
+                    "{{groupId}}",
+                    "rooms",
+                    "{{roomId}}"
                   ]
                 },
-                "description": "ADMIN only."
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Dom kulture, velika sala\",\n  \"address\": \"Trg 1, Valjevo\",\n  \"capacity\": 60\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": 2,\n  \"name\": \"Dom kulture, velika sala\",\n  \"address\": \"Trg 1, Valjevo\",\n  \"capacity\": 60\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete room",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/groups/{{groupId}}/rooms/{{roomId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups",
+                "{{groupId}}",
+                "rooms",
+                "{{roomId}}"
+              ]
+            },
+            "description": "Leaders only. 409 while a rehearsal uses the room."
+          },
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/rooms/{{roomId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "groups",
+                    "{{groupId}}",
+                    "rooms",
+                    "{{roomId}}"
+                  ]
+                }
               },
               "status": "No Content",
               "code": 204,
-              "_postman_previewlanguage": "text",
-              "header": [],
-              "body": ""
+              "_postman_previewlanguage": "json",
+              "header": []
             },
             {
-              "name": "409 Still referenced",
+              "name": "409 Used by a rehearsal",
               "originalRequest": {
                 "method": "DELETE",
                 "header": [],
                 "url": {
-                  "raw": "{{baseUrl}}/musician/delete/2",
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/rooms/{{roomId}}",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "musician",
-                    "delete",
-                    "2"
+                    "groups",
+                    "{{groupId}}",
+                    "rooms",
+                    "{{roomId}}"
                   ]
                 }
               },
@@ -1883,7 +2538,7 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"detail\": \"Musician 'Johnny Jackal' has attendance records; delete them first\",\n  \"instance\": \"/musician/delete/2\"\n}"
+              "body": "{\n  \"detail\": \"Room 'Dom kulture, velika sala' has rehearsals; delete them first\",\n  \"instance\": \"/groups/2/rooms/2\",\n  \"status\": 409,\n  \"title\": \"Conflict\"\n}"
             }
           ]
         }
@@ -1891,161 +2546,7 @@
     },
     {
       "name": "Rehearsals",
-      "description": "Rehearsals. Each belongs to one band and one room (ManyToOne), send them as { \"id\": ... }.",
       "item": [
-        {
-          "name": "Get all rehearsals",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/rehearsal/get-list",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "rehearsal",
-                "get-list"
-              ]
-            }
-          },
-          "response": [
-            {
-              "name": "200 List",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/rehearsal/get-list",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "rehearsal",
-                    "get-list"
-                  ]
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"date\": \"2025-10-12\",\n    \"durationMinutes\": 90,\n    \"band\": {\n      \"id\": 1,\n      \"name\": \"Nocturnal Paroxysms\",\n      \"genre\": \"Ambient\",\n      \"foundedYear\": 2020\n    },\n    \"rehearsalRoom\": {\n      \"id\": 3,\n      \"name\": \"Tom's Garage\",\n      \"address\": \"Mechanic Street 11\",\n      \"capacity\": 6\n    }\n  },\n  {\n    \"id\": 3,\n    \"date\": \"2023-11-30\",\n    \"durationMinutes\": 120,\n    \"band\": {\n      \"id\": 4,\n      \"name\": \"Plastic Elastic Fantastic\",\n      \"genre\": \"Gothic Turbo Folk\",\n      \"foundedYear\": 2012\n    },\n    \"rehearsalRoom\": {\n      \"id\": 1,\n      \"name\": \"Garfield the Pirate\",\n      \"address\": \"Lasagna Street 10\",\n      \"capacity\": 8\n    }\n  },\n  {\n    \"id\": 4,\n    \"date\": \"2026-05-15\",\n    \"durationMinutes\": 150,\n    \"band\": {\n      \"id\": 8,\n      \"name\": \"Bebop Bureaucracy\",\n      \"genre\": \"Free Jazz\",\n      \"foundedYear\": 2023\n    },\n    \"rehearsalRoom\": {\n      \"id\": 2,\n      \"name\": \"Spiderweb Studio\",\n      \"address\": \"Spider Street 8\",\n      \"capacity\": 8\n    }\n  },\n  {\n    \"id\": 5,\n    \"date\": \"2026-10-20\",\n    \"durationMinutes\": 90,\n    \"band\": {\n      \"id\": 4,\n      \"name\": \"Plastic Elastic Fantastic\",\n      \"genre\": \"Gothic Turbo Folk\",\n      \"foundedYear\": 2012\n    },\n    \"rehearsalRoom\": {\n      \"id\": 2,\n      \"name\": \"Spiderweb Studio\",\n      \"address\": \"Spider Street 8\",\n      \"capacity\": 8\n    }\n  },\n  {\n    \"id\": 6,\n    \"date\": \"2026-11-02\",\n    \"durationMinutes\": 120,\n    \"band\": {\n      \"id\": 1,\n      \"name\": \"Nocturnal Paroxysms\",\n      \"genre\": \"Ambient\",\n      \"foundedYear\": 2020\n    },\n    \"rehearsalRoom\": {\n      \"id\": 5,\n      \"name\": \"Jimmy Jazz Studio\",\n      \"address\": \"Dizzy Street 23\",\n      \"capacity\": 10\n    }\n  },\n  {\n    \"id\": 7,\n    \"date\": \"2026-12-01\",\n    \"durationMinutes\": 120,\n    \"band\": {\n      \"id\": 8,\n      \"name\": \"Bebop Bureaucracy\",\n      \"genre\": \"Free Jazz\",\n      \"foundedYear\": 2023\n    },\n    \"rehearsalRoom\": {\n      \"id\": 5,\n      \"name\": \"Jimmy Jazz Studio\",\n      \"address\": \"Dizzy Street 23\",\n      \"capacity\": 10\n    }\n  },\n  {\n    \"id\": 8,\n    \"date\": \"2027-01-15\",\n    \"durationMinutes\": 150,\n    \"band\": {\n      \"id\": 4,\n      \"name\": \"Plastic Elastic Fantastic\",\n      \"genre\": \"Gothic Turbo Folk\",\n      \"foundedYear\": 2012\n    },\n    \"rehearsalRoom\": {\n      \"id\": 3,\n      \"name\": \"Tom's Garage\",\n      \"address\": \"Mechanic Street 11\",\n      \"capacity\": 6\n    }\n  }\n]"
-            },
-            {
-              "name": "401 No token",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/rehearsal/get-list",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "rehearsal",
-                    "get-list"
-                  ]
-                }
-              },
-              "status": "Unauthorized",
-              "code": 401,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/problem+json"
-                },
-                {
-                  "key": "WWW-Authenticate",
-                  "value": "Bearer"
-                }
-              ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"detail\": \"Authentication is required to access this resource\",\n  \"instance\": \"/rehearsal/get-list\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Get rehearsal by id",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/rehearsal/get/1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "rehearsal",
-                "get",
-                "1"
-              ]
-            }
-          },
-          "response": [
-            {
-              "name": "200 Rehearsal",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/rehearsal/get/1",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "rehearsal",
-                    "get",
-                    "1"
-                  ]
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"id\": 1,\n  \"date\": \"2025-10-12\",\n  \"durationMinutes\": 90,\n  \"band\": {\n    \"id\": 1,\n    \"name\": \"Nocturnal Paroxysms\",\n    \"genre\": \"Ambient\",\n    \"foundedYear\": 2020\n  },\n  \"rehearsalRoom\": {\n    \"id\": 3,\n    \"name\": \"Tom's Garage\",\n    \"address\": \"Mechanic Street 11\",\n    \"capacity\": 6\n  }\n}"
-            },
-            {
-              "name": "404 Not found",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/rehearsal/get/999",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "rehearsal",
-                    "get",
-                    "999"
-                  ]
-                }
-              },
-              "status": "Not Found",
-              "code": 404,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/problem+json"
-                }
-              ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"detail\": \"Rehearsal with id 999 not found\",\n  \"instance\": \"/rehearsal/get/999\"\n}"
-            }
-          ]
-        },
         {
           "name": "Create rehearsal",
           "request": {
@@ -2057,25 +2558,26 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/rehearsal/create",
+              "raw": "{{baseUrl}}/groups/{{groupId}}/rehearsals",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "rehearsal",
-                "create"
+                "groups",
+                "{{groupId}}",
+                "rehearsals"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"date\": \"2026-11-20\",\n  \"durationMinutes\": 120,\n  \"band\": {\n    \"id\": 1\n  },\n  \"rehearsalRoom\": {\n    \"id\": 5\n  }\n}",
+              "raw": "{\n  \"date\": \"2027-01-15\",\n  \"durationMinutes\": 120,\n  \"roomId\": {{roomId}}\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "ADMIN only."
+            "description": "Leaders only. The room must belong to the same group. Stores `rehearsalId`."
           },
           "response": [
             {
@@ -2089,25 +2591,25 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/rehearsal/create",
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/rehearsals",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "rehearsal",
-                    "create"
+                    "groups",
+                    "{{groupId}}",
+                    "rehearsals"
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"date\": \"2026-11-20\",\n  \"durationMinutes\": 120,\n  \"band\": {\n    \"id\": 1\n  },\n  \"rehearsalRoom\": {\n    \"id\": 5\n  }\n}",
+                  "raw": "{\n  \"date\": \"2027-01-15\",\n  \"durationMinutes\": 120,\n  \"roomId\": {{roomId}}\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
-                },
-                "description": "ADMIN only."
+                }
               },
               "status": "Created",
               "code": 201,
@@ -2118,10 +2620,10 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 10,\n  \"date\": \"2026-11-20\",\n  \"durationMinutes\": 120,\n  \"band\": {\n    \"id\": 1,\n    \"name\": \"Nocturnal Paroxysms\",\n    \"genre\": \"Ambient\",\n    \"foundedYear\": 2020\n  },\n  \"rehearsalRoom\": {\n    \"id\": 5,\n    \"name\": \"Jimmy Jazz Studio\",\n    \"address\": \"Dizzy Street 23\",\n    \"capacity\": 10\n  }\n}"
+              "body": "{\n  \"id\": 3,\n  \"date\": \"2027-01-15\",\n  \"durationMinutes\": 120,\n  \"groupId\": 2,\n  \"groupName\": \"KUD Izvor\",\n  \"room\": {\n    \"id\": 2,\n    \"name\": \"Dom kulture, velika sala\",\n    \"address\": \"Trg 1, Valjevo\",\n    \"capacity\": 60\n  }\n}"
             },
             {
-              "name": "400 Unknown band",
+              "name": "400 Room of another group",
               "originalRequest": {
                 "method": "POST",
                 "header": [
@@ -2131,18 +2633,19 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/rehearsal/create",
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/rehearsals",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "rehearsal",
-                    "create"
+                    "groups",
+                    "{{groupId}}",
+                    "rehearsals"
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"date\": \"2026-11-20\",\n  \"durationMinutes\": 120,\n  \"band\": {\n    \"id\": 999\n  },\n  \"rehearsalRoom\": {\n    \"id\": 5\n  }\n}",
+                  "raw": "{\n  \"date\": \"2027-01-15\",\n  \"durationMinutes\": 120,\n  \"roomId\": 999999\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -2159,41 +2662,87 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"detail\": \"Band with id 999 does not exist\",\n  \"instance\": \"/rehearsal/create\"\n}"
-            },
+              "body": "{\n  \"detail\": \"Room with id 999999 does not exist\",\n  \"instance\": \"/groups/2/rehearsals\",\n  \"status\": 400,\n  \"title\": \"Bad Request\"\n}"
+            }
+          ],
+          "event": [
             {
-              "name": "403 Read-only user",
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"rehearsalId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get rehearsals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/groups/{{groupId}}/rehearsals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups",
+                "{{groupId}}",
+                "rehearsals"
+              ]
+            },
+            "description": "Any member."
+          },
+          "response": [
+            {
+              "name": "200 OK",
               "originalRequest": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
+                "method": "GET",
+                "header": [],
                 "url": {
-                  "raw": "{{baseUrl}}/rehearsal/create",
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/rehearsals",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "rehearsal",
-                    "create"
+                    "groups",
+                    "{{groupId}}",
+                    "rehearsals"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"date\": \"2026-11-20\",\n  \"durationMinutes\": 120,\n  \"band\": {\n    \"id\": 1\n  },\n  \"rehearsalRoom\": {\n    \"id\": 5\n  }\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "ADMIN only."
+                }
               },
-              "status": "Forbidden",
-              "code": 403,
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": 3,\n    \"date\": \"2027-01-15\",\n    \"durationMinutes\": 120,\n    \"groupId\": 2,\n    \"groupName\": \"KUD Izvor\",\n    \"room\": {\n      \"id\": 2,\n      \"name\": \"Dom kulture, velika sala\",\n      \"address\": \"Trg 1, Valjevo\",\n      \"capacity\": 60\n    }\n  }\n]"
+            },
+            {
+              "name": "404 Not a member",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/rehearsals",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "groups",
+                    "{{groupId}}",
+                    "rehearsals"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -2201,7 +2750,7 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"detail\": \"Your role does not allow this operation\",\n  \"instance\": \"/rehearsal/create\"\n}"
+              "body": "{\n  \"detail\": \"Group with id 2 not found\",\n  \"instance\": \"/groups/2/rehearsals\",\n  \"status\": 404,\n  \"title\": \"Not Found\"\n}"
             }
           ]
         },
@@ -2216,29 +2765,31 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/rehearsal/update",
+              "raw": "{{baseUrl}}/groups/{{groupId}}/rehearsals/{{rehearsalId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "rehearsal",
-                "update"
+                "groups",
+                "{{groupId}}",
+                "rehearsals",
+                "{{rehearsalId}}"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"id\": 10,\n  \"date\": \"2026-11-21\",\n  \"durationMinutes\": 90,\n  \"band\": {\n    \"id\": 1\n  },\n  \"rehearsalRoom\": {\n    \"id\": 3\n  }\n}",
+              "raw": "{\n  \"date\": \"2027-01-16\",\n  \"durationMinutes\": 90,\n  \"roomId\": {{roomId}}\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "ADMIN only. The id goes in the body."
+            "description": "Leaders only."
           },
           "response": [
             {
-              "name": "200 Updated",
+              "name": "200 OK",
               "originalRequest": {
                 "method": "PUT",
                 "header": [
@@ -2248,25 +2799,26 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/rehearsal/update",
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/rehearsals/{{rehearsalId}}",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "rehearsal",
-                    "update"
+                    "groups",
+                    "{{groupId}}",
+                    "rehearsals",
+                    "{{rehearsalId}}"
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"id\": 10,\n  \"date\": \"2026-11-21\",\n  \"durationMinutes\": 90,\n  \"band\": {\n    \"id\": 1\n  },\n  \"rehearsalRoom\": {\n    \"id\": 3\n  }\n}",
+                  "raw": "{\n  \"date\": \"2027-01-16\",\n  \"durationMinutes\": 90,\n  \"roomId\": {{roomId}}\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
-                },
-                "description": "ADMIN only. The id goes in the body."
+                }
               },
               "status": "OK",
               "code": 200,
@@ -2277,49 +2829,66 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 10,\n  \"date\": \"2026-11-21\",\n  \"durationMinutes\": 90,\n  \"band\": {\n    \"id\": 1,\n    \"name\": \"Nocturnal Paroxysms\",\n    \"genre\": \"Ambient\",\n    \"foundedYear\": 2020\n  },\n  \"rehearsalRoom\": {\n    \"id\": 3,\n    \"name\": \"Tom's Garage\",\n    \"address\": \"Mechanic Street 11\",\n    \"capacity\": 6\n  }\n}"
+              "body": "{\n  \"id\": 3,\n  \"date\": \"2027-01-16\",\n  \"durationMinutes\": 90,\n  \"groupId\": 2,\n  \"groupName\": \"KUD Izvor\",\n  \"room\": {\n    \"id\": 2,\n    \"name\": \"Dom kulture, velika sala\",\n    \"address\": \"Trg 1, Valjevo\",\n    \"capacity\": 60\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "My upcoming rehearsals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/my/upcoming-rehearsals?from=2027-01-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "my",
+                "upcoming-rehearsals"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2027-01-01"
+                }
+              ]
             },
+            "description": "Across all groups of the user. `from` is the date on the user's device."
+          },
+          "response": [
             {
-              "name": "404 Not found",
+              "name": "200 OK",
               "originalRequest": {
-                "method": "PUT",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
+                "method": "GET",
+                "header": [],
                 "url": {
-                  "raw": "{{baseUrl}}/rehearsal/update",
+                  "raw": "{{baseUrl}}/my/upcoming-rehearsals?from=2027-01-01",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "rehearsal",
-                    "update"
-                  ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"id\": 10,\n  \"date\": \"2026-11-21\",\n  \"durationMinutes\": 90,\n  \"band\": {\n    \"id\": 1\n  },\n  \"rehearsalRoom\": {\n    \"id\": 3\n  }\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
+                    "my",
+                    "upcoming-rehearsals"
+                  ],
+                  "query": [
+                    {
+                      "key": "from",
+                      "value": "2027-01-01"
                     }
-                  }
-                },
-                "description": "ADMIN only. The id goes in the body."
+                  ]
+                }
               },
-              "status": "Not Found",
-              "code": 404,
+              "status": "OK",
+              "code": 200,
               "_postman_previewlanguage": "json",
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/problem+json"
+                  "value": "application/json"
                 }
               ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"detail\": \"Rehearsal with id 10 not found\",\n  \"instance\": \"/rehearsal/update\"\n}"
+              "body": "[\n  {\n    \"id\": 2,\n    \"date\": \"2027-01-07\",\n    \"durationMinutes\": 120,\n    \"groupId\": 1,\n    \"groupName\": \"Plastic Elastic Fantastic\",\n    \"room\": {\n      \"id\": 1,\n      \"name\": \"Tom's Garage\",\n      \"address\": \"Mechanic Street 11\",\n      \"capacity\": 6\n    }\n  },\n  {\n    \"id\": 3,\n    \"date\": \"2027-01-16\",\n    \"durationMinutes\": 90,\n    \"groupId\": 2,\n    \"groupName\": \"KUD Izvor\",\n    \"room\": {\n      \"id\": 2,\n      \"name\": \"Dom kulture, velika sala\",\n      \"address\": \"Trg 1, Valjevo\",\n      \"capacity\": 60\n    }\n  }\n]"
             }
           ]
         },
@@ -2329,538 +2898,42 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/rehearsal/delete/10",
+              "raw": "{{baseUrl}}/groups/{{groupId}}/rehearsals/{{rehearsalId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "rehearsal",
-                "delete",
-                "10"
+                "groups",
+                "{{groupId}}",
+                "rehearsals",
+                "{{rehearsalId}}"
               ]
             },
-            "description": "ADMIN only."
+            "description": "Leaders only. 409 while it has attendance records."
           },
           "response": [
             {
-              "name": "204 Deleted",
+              "name": "204 No Content",
               "originalRequest": {
                 "method": "DELETE",
                 "header": [],
                 "url": {
-                  "raw": "{{baseUrl}}/rehearsal/delete/10",
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/rehearsals/{{rehearsalId}}",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "rehearsal",
-                    "delete",
-                    "10"
+                    "groups",
+                    "{{groupId}}",
+                    "rehearsals",
+                    "{{rehearsalId}}"
                   ]
-                },
-                "description": "ADMIN only."
+                }
               },
               "status": "No Content",
               "code": 204,
-              "_postman_previewlanguage": "text",
-              "header": [],
-              "body": ""
-            },
-            {
-              "name": "409 Still referenced",
-              "originalRequest": {
-                "method": "DELETE",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/rehearsal/delete/1",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "rehearsal",
-                    "delete",
-                    "1"
-                  ]
-                }
-              },
-              "status": "Conflict",
-              "code": 409,
               "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/problem+json"
-                }
-              ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"detail\": \"Rehearsal on 2025-10-12 has attendance records; delete them first\",\n  \"instance\": \"/rehearsal/delete/1\"\n}"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "Rehearsal Rooms",
-      "description": "Rehearsal rooms. A room hosts many rehearsals (OneToMany).",
-      "item": [
-        {
-          "name": "Get all rehearsal rooms",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/rehearsal-room/get-list",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "rehearsal-room",
-                "get-list"
-              ]
-            }
-          },
-          "response": [
-            {
-              "name": "200 List",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/rehearsal-room/get-list",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "rehearsal-room",
-                    "get-list"
-                  ]
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"name\": \"Garfield the Pirate\",\n    \"address\": \"Lasagna Street 10\",\n    \"capacity\": 8\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Spiderweb Studio\",\n    \"address\": \"Spider Street 8\",\n    \"capacity\": 8\n  },\n  {\n    \"id\": 3,\n    \"name\": \"Tom's Garage\",\n    \"address\": \"Mechanic Street 11\",\n    \"capacity\": 6\n  },\n  {\n    \"id\": 5,\n    \"name\": \"Jimmy Jazz Studio\",\n    \"address\": \"Dizzy Street 23\",\n    \"capacity\": 10\n  }\n]"
-            },
-            {
-              "name": "401 No token",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/rehearsal-room/get-list",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "rehearsal-room",
-                    "get-list"
-                  ]
-                }
-              },
-              "status": "Unauthorized",
-              "code": 401,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/problem+json"
-                },
-                {
-                  "key": "WWW-Authenticate",
-                  "value": "Bearer"
-                }
-              ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"detail\": \"Authentication is required to access this resource\",\n  \"instance\": \"/rehearsal-room/get-list\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Get rehearsal room by id",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/rehearsal-room/get/1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "rehearsal-room",
-                "get",
-                "1"
-              ]
-            }
-          },
-          "response": [
-            {
-              "name": "200 Rehearsal room",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/rehearsal-room/get/1",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "rehearsal-room",
-                    "get",
-                    "1"
-                  ]
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"id\": 1,\n  \"name\": \"Garfield the Pirate\",\n  \"address\": \"Lasagna Street 10\",\n  \"capacity\": 8\n}"
-            },
-            {
-              "name": "404 Not found",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/rehearsal-room/get/999",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "rehearsal-room",
-                    "get",
-                    "999"
-                  ]
-                }
-              },
-              "status": "Not Found",
-              "code": 404,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/problem+json"
-                }
-              ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"detail\": \"Rehearsal room with id 999 not found\",\n  \"instance\": \"/rehearsal-room/get/999\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Create rehearsal room",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/rehearsal-room/create",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "rehearsal-room",
-                "create"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"The Echo Chamber\",\n  \"address\": \"Reverb Lane 4\",\n  \"capacity\": 5\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "description": "ADMIN only."
-          },
-          "response": [
-            {
-              "name": "201 Created",
-              "originalRequest": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/rehearsal-room/create",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "rehearsal-room",
-                    "create"
-                  ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"name\": \"The Echo Chamber\",\n  \"address\": \"Reverb Lane 4\",\n  \"capacity\": 5\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "ADMIN only."
-              },
-              "status": "Created",
-              "code": 201,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"id\": 6,\n  \"name\": \"The Echo Chamber\",\n  \"address\": \"Reverb Lane 4\",\n  \"capacity\": 5\n}"
-            },
-            {
-              "name": "403 Read-only user",
-              "originalRequest": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/rehearsal-room/create",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "rehearsal-room",
-                    "create"
-                  ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"name\": \"The Echo Chamber\",\n  \"address\": \"Reverb Lane 4\",\n  \"capacity\": 5\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "ADMIN only."
-              },
-              "status": "Forbidden",
-              "code": 403,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/problem+json"
-                }
-              ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"detail\": \"Your role does not allow this operation\",\n  \"instance\": \"/rehearsal-room/create\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Update rehearsal room",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/rehearsal-room/update",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "rehearsal-room",
-                "update"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"id\": 6,\n  \"name\": \"The Echo Chamber\",\n  \"address\": \"Reverb Lane 4\",\n  \"capacity\": 7\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "description": "ADMIN only. The id goes in the body."
-          },
-          "response": [
-            {
-              "name": "200 Updated",
-              "originalRequest": {
-                "method": "PUT",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/rehearsal-room/update",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "rehearsal-room",
-                    "update"
-                  ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"id\": 6,\n  \"name\": \"The Echo Chamber\",\n  \"address\": \"Reverb Lane 4\",\n  \"capacity\": 7\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "ADMIN only. The id goes in the body."
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"id\": 6,\n  \"name\": \"The Echo Chamber\",\n  \"address\": \"Reverb Lane 4\",\n  \"capacity\": 7\n}"
-            },
-            {
-              "name": "404 Not found",
-              "originalRequest": {
-                "method": "PUT",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/rehearsal-room/update",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "rehearsal-room",
-                    "update"
-                  ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"id\": 6,\n  \"name\": \"The Echo Chamber\",\n  \"address\": \"Reverb Lane 4\",\n  \"capacity\": 7\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "ADMIN only. The id goes in the body."
-              },
-              "status": "Not Found",
-              "code": 404,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/problem+json"
-                }
-              ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"detail\": \"Rehearsal room with id 6 not found\",\n  \"instance\": \"/rehearsal-room/update\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Delete rehearsal room",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/rehearsal-room/delete/6",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "rehearsal-room",
-                "delete",
-                "6"
-              ]
-            },
-            "description": "ADMIN only."
-          },
-          "response": [
-            {
-              "name": "204 Deleted",
-              "originalRequest": {
-                "method": "DELETE",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/rehearsal-room/delete/6",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "rehearsal-room",
-                    "delete",
-                    "6"
-                  ]
-                },
-                "description": "ADMIN only."
-              },
-              "status": "No Content",
-              "code": 204,
-              "_postman_previewlanguage": "text",
-              "header": [],
-              "body": ""
-            },
-            {
-              "name": "409 Still referenced",
-              "originalRequest": {
-                "method": "DELETE",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/rehearsal-room/delete/1",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "rehearsal-room",
-                    "delete",
-                    "1"
-                  ]
-                }
-              },
-              "status": "Conflict",
-              "code": 409,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/problem+json"
-                }
-              ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"detail\": \"Rehearsal room 'Garfield the Pirate' has rehearsals; delete them first\",\n  \"instance\": \"/rehearsal-room/delete/1\"\n}"
+              "header": []
             }
           ]
         }
@@ -2868,163 +2941,9 @@
     },
     {
       "name": "Attendance",
-      "description": "Who attended which rehearsal. Each record links one musician and one rehearsal.",
       "item": [
         {
-          "name": "Get all attendance",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/attendance/get-list",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "attendance",
-                "get-list"
-              ]
-            }
-          },
-          "response": [
-            {
-              "name": "200 List",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/attendance/get-list",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "attendance",
-                    "get-list"
-                  ]
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"musician\": {\n      \"id\": 1,\n      \"name\": \"Mike Muscala\",\n      \"instrument\": \"Bassoon\",\n      \"bands\": [\n        {\n          \"id\": 8,\n          \"name\": \"Bebop Bureaucracy\",\n          \"genre\": \"Free Jazz\",\n          \"foundedYear\": 2023\n        },\n        {\n          \"id\": 1,\n          \"name\": \"Nocturnal Paroxysms\",\n          \"genre\": \"Ambient\",\n          \"foundedYear\": 2020\n        }\n      ]\n    },\n    \"rehearsal\": {\n      \"id\": 1,\n      \"date\": \"2025-10-12\",\n      \"durationMinutes\": 90,\n      \"band\": {\n        \"id\": 1,\n        \"name\": \"Nocturnal Paroxysms\",\n        \"genre\": \"Ambient\",\n        \"foundedYear\": 2020\n      },\n      \"rehearsalRoom\": {\n        \"id\": 3,\n        \"name\": \"Tom's Garage\",\n        \"address\": \"Mechanic Street 11\",\n        \"capacity\": 6\n      }\n    },\n    \"present\": true\n  },\n  {\n    \"id\": 3,\n    \"musician\": {\n      \"id\": 2,\n      \"name\": \"Johnny Jackal\",\n      \"instrument\": \"Harp\",\n      \"bands\": [\n        {\n          \"id\": 4,\n          \"name\": \"Plastic Elastic Fantastic\",\n          \"genre\": \"Gothic Turbo Folk\",\n          \"foundedYear\": 2012\n        }\n      ]\n    },\n    \"rehearsal\": {\n      \"id\": 3,\n      \"date\": \"2023-11-30\",\n      \"durationMinutes\": 120,\n      \"band\": {\n        \"id\": 4,\n        \"name\": \"Plastic Elastic Fantastic\",\n        \"genre\": \"Gothic Turbo Folk\",\n        \"foundedYear\": 2012\n      },\n      \"rehearsalRoom\": {\n        \"id\": 1,\n        \"name\": \"Garfield the Pirate\",\n        \"address\": \"Lasagna Street 10\",\n        \"capacity\": 8\n      }\n    },\n    \"present\": false\n  },\n  {\n    \"id\": 4,\n    \"musician\": {\n      \"id\": 2,\n      \"name\": \"Johnny Jackal\",\n      \"instrument\": \"Harp\",\n      \"bands\": [\n        {\n          \"id\": 4,\n          \"name\": \"Plastic Elastic Fantastic\",\n          \"genre\": \"Gothic Turbo Folk\",\n          \"foundedYear\": 2012\n        }\n      ]\n    },\n    \"rehearsal\": {\n      \"id\": 4,\n      \"date\": \"2026-05-15\",\n      \"durationMinutes\": 150,\n      \"band\": {\n        \"id\": 8,\n        \"name\": \"Bebop Bureaucracy\",\n        \"genre\": \"Free Jazz\",\n        \"foundedYear\": 2023\n      },\n      \"rehearsalRoom\": {\n        \"id\": 2,\n        \"name\": \"Spiderweb Studio\",\n        \"address\": \"Spider Street 8\",\n        \"capacity\": 8\n      }\n    },\n    \"present\": false\n  }\n]"
-            },
-            {
-              "name": "401 No token",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/attendance/get-list",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "attendance",
-                    "get-list"
-                  ]
-                }
-              },
-              "status": "Unauthorized",
-              "code": 401,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/problem+json"
-                },
-                {
-                  "key": "WWW-Authenticate",
-                  "value": "Bearer"
-                }
-              ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"detail\": \"Authentication is required to access this resource\",\n  \"instance\": \"/attendance/get-list\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Get attendance by id",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/attendance/get/1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "attendance",
-                "get",
-                "1"
-              ]
-            }
-          },
-          "response": [
-            {
-              "name": "200 Attendance",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/attendance/get/1",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "attendance",
-                    "get",
-                    "1"
-                  ]
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"id\": 1,\n  \"musician\": {\n    \"id\": 1,\n    \"name\": \"Mike Muscala\",\n    \"instrument\": \"Bassoon\",\n    \"bands\": [\n      {\n        \"id\": 8,\n        \"name\": \"Bebop Bureaucracy\",\n        \"genre\": \"Free Jazz\",\n        \"foundedYear\": 2023\n      },\n      {\n        \"id\": 1,\n        \"name\": \"Nocturnal Paroxysms\",\n        \"genre\": \"Ambient\",\n        \"foundedYear\": 2020\n      }\n    ]\n  },\n  \"rehearsal\": {\n    \"id\": 1,\n    \"date\": \"2025-10-12\",\n    \"durationMinutes\": 90,\n    \"band\": {\n      \"id\": 1,\n      \"name\": \"Nocturnal Paroxysms\",\n      \"genre\": \"Ambient\",\n      \"foundedYear\": 2020\n    },\n    \"rehearsalRoom\": {\n      \"id\": 3,\n      \"name\": \"Tom's Garage\",\n      \"address\": \"Mechanic Street 11\",\n      \"capacity\": 6\n    }\n  },\n  \"present\": true\n}"
-            },
-            {
-              "name": "404 Not found",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/attendance/get/999",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "attendance",
-                    "get",
-                    "999"
-                  ]
-                }
-              },
-              "status": "Not Found",
-              "code": 404,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/problem+json"
-                }
-              ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"detail\": \"Attendance with id 999 not found\",\n  \"instance\": \"/attendance/get/999\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Create attendance",
+          "name": "Record attendance",
           "request": {
             "method": "POST",
             "header": [
@@ -3034,25 +2953,26 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/attendance/create",
+              "raw": "{{baseUrl}}/groups/{{groupId}}/attendances",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "attendance",
-                "create"
+                "groups",
+                "{{groupId}}",
+                "attendances"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"musician\": {\n    \"id\": 1\n  },\n  \"rehearsal\": {\n    \"id\": 4\n  },\n  \"present\": true\n}",
+              "raw": "{\n  \"rehearsalId\": {{rehearsalId}},\n  \"memberId\": {{memberId}},\n  \"present\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "ADMIN only."
+            "description": "Leaders only. Stores `attendanceId`."
           },
           "response": [
             {
@@ -3066,25 +2986,25 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/attendance/create",
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/attendances",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "attendance",
-                    "create"
+                    "groups",
+                    "{{groupId}}",
+                    "attendances"
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"musician\": {\n    \"id\": 1\n  },\n  \"rehearsal\": {\n    \"id\": 4\n  },\n  \"present\": true\n}",
+                  "raw": "{\n  \"rehearsalId\": {{rehearsalId}},\n  \"memberId\": {{memberId}},\n  \"present\": true\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
-                },
-                "description": "ADMIN only."
+                }
               },
               "status": "Created",
               "code": 201,
@@ -3095,7 +3015,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 10,\n  \"musician\": {\n    \"id\": 1,\n    \"name\": \"Mike Muscala\",\n    \"instrument\": \"Bassoon\",\n    \"bands\": [\n      {\n        \"id\": 8,\n        \"name\": \"Bebop Bureaucracy\",\n        \"genre\": \"Free Jazz\",\n        \"foundedYear\": 2023\n      },\n      {\n        \"id\": 1,\n        \"name\": \"Nocturnal Paroxysms\",\n        \"genre\": \"Ambient\",\n        \"foundedYear\": 2020\n      }\n    ]\n  },\n  \"rehearsal\": {\n    \"id\": 4,\n    \"date\": \"2026-05-15\",\n    \"durationMinutes\": 150,\n    \"band\": {\n      \"id\": 8,\n      \"name\": \"Bebop Bureaucracy\",\n      \"genre\": \"Free Jazz\",\n      \"foundedYear\": 2023\n    },\n    \"rehearsalRoom\": {\n      \"id\": 2,\n      \"name\": \"Spiderweb Studio\",\n      \"address\": \"Spider Street 8\",\n      \"capacity\": 8\n    }\n  },\n  \"present\": true\n}"
+              "body": "{\n  \"id\": 1,\n  \"rehearsal\": {\n    \"id\": 3,\n    \"date\": \"2027-01-16\",\n    \"durationMinutes\": 90,\n    \"groupId\": 2,\n    \"groupName\": \"KUD Izvor\",\n    \"room\": {\n      \"id\": 2,\n      \"name\": \"Dom kulture, velika sala\",\n      \"address\": \"Trg 1, Valjevo\",\n      \"capacity\": 60\n    }\n  },\n  \"memberId\": 6,\n  \"memberName\": \"Marko\",\n  \"present\": true\n}"
             },
             {
               "name": "409 Already recorded",
@@ -3108,18 +3028,19 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/attendance/create",
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/attendances",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "attendance",
-                    "create"
+                    "groups",
+                    "{{groupId}}",
+                    "attendances"
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"musician\": {\n    \"id\": 1\n  },\n  \"rehearsal\": {\n    \"id\": 1\n  },\n  \"present\": true\n}",
+                  "raw": "{\n  \"rehearsalId\": {{rehearsalId}},\n  \"memberId\": {{memberId}},\n  \"present\": true\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -3136,41 +3057,87 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"detail\": \"Attendance for 'Mike Muscala' at this rehearsal already exists\",\n  \"instance\": \"/attendance/create\"\n}"
-            },
+              "body": "{\n  \"detail\": \"Attendance for 'Marko' at this rehearsal already exists\",\n  \"instance\": \"/groups/2/attendances\",\n  \"status\": 409,\n  \"title\": \"Conflict\"\n}"
+            }
+          ],
+          "event": [
             {
-              "name": "403 Read-only user",
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"attendanceId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get attendance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/groups/{{groupId}}/attendances",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "groups",
+                "{{groupId}}",
+                "attendances"
+              ]
+            },
+            "description": "Any member."
+          },
+          "response": [
+            {
+              "name": "200 OK",
               "originalRequest": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
+                "method": "GET",
+                "header": [],
                 "url": {
-                  "raw": "{{baseUrl}}/attendance/create",
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/attendances",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "attendance",
-                    "create"
+                    "groups",
+                    "{{groupId}}",
+                    "attendances"
                   ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"musician\": {\n    \"id\": 1\n  },\n  \"rehearsal\": {\n    \"id\": 4\n  },\n  \"present\": true\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "ADMIN only."
+                }
               },
-              "status": "Forbidden",
-              "code": 403,
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": 1,\n    \"rehearsal\": {\n      \"id\": 3,\n      \"date\": \"2027-01-16\",\n      \"durationMinutes\": 90,\n      \"groupId\": 2,\n      \"groupName\": \"KUD Izvor\",\n      \"room\": {\n        \"id\": 2,\n        \"name\": \"Dom kulture, velika sala\",\n        \"address\": \"Trg 1, Valjevo\",\n        \"capacity\": 60\n      }\n    },\n    \"memberId\": 6,\n    \"memberName\": \"Marko\",\n    \"present\": true\n  }\n]"
+            },
+            {
+              "name": "404 Not a member",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/attendances",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "groups",
+                    "{{groupId}}",
+                    "attendances"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -3178,7 +3145,7 @@
                   "value": "application/problem+json"
                 }
               ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"detail\": \"Your role does not allow this operation\",\n  \"instance\": \"/attendance/create\"\n}"
+              "body": "{\n  \"detail\": \"Group with id 2 not found\",\n  \"instance\": \"/groups/2/attendances\",\n  \"status\": 404,\n  \"title\": \"Not Found\"\n}"
             }
           ]
         },
@@ -3193,29 +3160,31 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/attendance/update",
+              "raw": "{{baseUrl}}/groups/{{groupId}}/attendances/{{attendanceId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "attendance",
-                "update"
+                "groups",
+                "{{groupId}}",
+                "attendances",
+                "{{attendanceId}}"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"id\": 10,\n  \"musician\": {\n    \"id\": 1\n  },\n  \"rehearsal\": {\n    \"id\": 4\n  },\n  \"present\": false\n}",
+              "raw": "{\n  \"rehearsalId\": {{rehearsalId}},\n  \"memberId\": {{memberId}},\n  \"present\": false\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "ADMIN only. The id goes in the body."
+            "description": "Leaders only."
           },
           "response": [
             {
-              "name": "200 Updated",
+              "name": "200 OK",
               "originalRequest": {
                 "method": "PUT",
                 "header": [
@@ -3225,25 +3194,26 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/attendance/update",
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/attendances/{{attendanceId}}",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "attendance",
-                    "update"
+                    "groups",
+                    "{{groupId}}",
+                    "attendances",
+                    "{{attendanceId}}"
                   ]
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"id\": 10,\n  \"musician\": {\n    \"id\": 1\n  },\n  \"rehearsal\": {\n    \"id\": 4\n  },\n  \"present\": false\n}",
+                  "raw": "{\n  \"rehearsalId\": {{rehearsalId}},\n  \"memberId\": {{memberId}},\n  \"present\": false\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
-                },
-                "description": "ADMIN only. The id goes in the body."
+                }
               },
               "status": "OK",
               "code": 200,
@@ -3254,49 +3224,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 10,\n  \"musician\": {\n    \"id\": 1,\n    \"name\": \"Mike Muscala\",\n    \"instrument\": \"Bassoon\",\n    \"bands\": [\n      {\n        \"id\": 8,\n        \"name\": \"Bebop Bureaucracy\",\n        \"genre\": \"Free Jazz\",\n        \"foundedYear\": 2023\n      },\n      {\n        \"id\": 1,\n        \"name\": \"Nocturnal Paroxysms\",\n        \"genre\": \"Ambient\",\n        \"foundedYear\": 2020\n      }\n    ]\n  },\n  \"rehearsal\": {\n    \"id\": 4,\n    \"date\": \"2026-05-15\",\n    \"durationMinutes\": 150,\n    \"band\": {\n      \"id\": 8,\n      \"name\": \"Bebop Bureaucracy\",\n      \"genre\": \"Free Jazz\",\n      \"foundedYear\": 2023\n    },\n    \"rehearsalRoom\": {\n      \"id\": 2,\n      \"name\": \"Spiderweb Studio\",\n      \"address\": \"Spider Street 8\",\n      \"capacity\": 8\n    }\n  },\n  \"present\": false\n}"
-            },
-            {
-              "name": "404 Not found",
-              "originalRequest": {
-                "method": "PUT",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/attendance/update",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "attendance",
-                    "update"
-                  ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"id\": 10,\n  \"musician\": {\n    \"id\": 1\n  },\n  \"rehearsal\": {\n    \"id\": 4\n  },\n  \"present\": false\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "description": "ADMIN only. The id goes in the body."
-              },
-              "status": "Not Found",
-              "code": 404,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/problem+json"
-                }
-              ],
-              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"detail\": \"Attendance with id 10 not found\",\n  \"instance\": \"/attendance/update\"\n}"
+              "body": "{\n  \"id\": 1,\n  \"rehearsal\": {\n    \"id\": 3,\n    \"date\": \"2027-01-16\",\n    \"durationMinutes\": 90,\n    \"groupId\": 2,\n    \"groupName\": \"KUD Izvor\",\n    \"room\": {\n      \"id\": 2,\n      \"name\": \"Dom kulture, velika sala\",\n      \"address\": \"Trg 1, Valjevo\",\n      \"capacity\": 60\n    }\n  },\n  \"memberId\": 6,\n  \"memberName\": \"Marko\",\n  \"present\": false\n}"
             }
           ]
         },
@@ -3306,42 +3234,42 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/attendance/delete/10",
+              "raw": "{{baseUrl}}/groups/{{groupId}}/attendances/{{attendanceId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "attendance",
-                "delete",
-                "10"
+                "groups",
+                "{{groupId}}",
+                "attendances",
+                "{{attendanceId}}"
               ]
             },
-            "description": "ADMIN only."
+            "description": "Leaders only."
           },
           "response": [
             {
-              "name": "204 Deleted",
+              "name": "204 No Content",
               "originalRequest": {
                 "method": "DELETE",
                 "header": [],
                 "url": {
-                  "raw": "{{baseUrl}}/attendance/delete/10",
+                  "raw": "{{baseUrl}}/groups/{{groupId}}/attendances/{{attendanceId}}",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "attendance",
-                    "delete",
-                    "10"
+                    "groups",
+                    "{{groupId}}",
+                    "attendances",
+                    "{{attendanceId}}"
                   ]
-                },
-                "description": "ADMIN only."
+                }
               },
               "status": "No Content",
               "code": 204,
-              "_postman_previewlanguage": "text",
-              "header": [],
-              "body": ""
+              "_postman_previewlanguage": "json",
+              "header": []
             }
           ]
         }

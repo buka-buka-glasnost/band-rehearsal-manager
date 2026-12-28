@@ -337,6 +337,7 @@ h2.section-title {
 
 .flyer {
     display: grid;
+    grid-template-columns: minmax(0, 1fr); /* lets a long group name wrap instead of widening the page */
     gap: 0.9rem;
     max-width: 52rem;
     padding: 0.5rem 0 1rem;

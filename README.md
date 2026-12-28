@@ -1,6 +1,6 @@
 # Band Rehearsal Manager
 
-A web app for a music label to schedule rehearsals for its bands, book rehearsal rooms and keep track of which musicians showed up.
+A web app for groups that rehearse: bands, folk ensembles, choirs and orchestras. The leader schedules rehearsals and records who showed up; the members see everything in one place.
 
 The project is a Spring Boot REST API secured with JWT plus a Next.js front end, organised as one repository with two parts:
 
@@ -18,18 +18,21 @@ Built as the final project for the *Internet Software Architectures* course at S
 
 ## Features
 
-- **CRUD for five related tables**: bands, musicians, rehearsals, rehearsal rooms and attendance records.
+- **Private groups**: anyone can create a group and becomes its leader. Only its members can see it, and one person can be in several groups.
+- **Invite links**: the leader sends one link to everyone. People pick their name from the list or add themselves. A link works for 7 days and can be replaced or turned off.
+- **Members without an account**: attendance can be recorded for people who never sign up, and they can claim their name later. The history of former members is kept.
+- **Next rehearsal on the home page**, across all of your groups.
 - **JWT authentication** with short-lived access tokens and long-lived refresh tokens.
 - **Automatic token refresh**: when the access token expires, the client renews it in the background and repeats the failed request, so the user is never interrupted.
-- **Role-based authorization**: `USER` accounts can read everything, `ADMIN` accounts can also create, update and delete. The API enforces the rules and the UI hides what a role cannot do.
+- **Rights per group**: members can read, leaders can also change. The API enforces the rules and the UI hides what a member cannot do. A group always keeps at least one leader.
 - **Refresh token rotation with reuse detection**: every refresh token works once. Presenting a used token again revokes all of that user's sessions.
 - **Consistent errors**: every error is an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) *problem details* JSON with the right status (400, 401, 403, 404, 409), including per-field validation messages.
-- **Integration tests** for the whole auth flow and the CRUD rules, running against an in-memory H2 database.
+- **Integration tests** for the auth flow, group privacy, invites and the database migrations, running against an in-memory H2 database.
 - **A risograph-zine look**: two inks printed slightly out of register, notes in marker, the next rehearsal set like a gig flyer. Works on phones and in dark mode.
 
-| Admin view | Read-only view | Phone, dark mode |
+| Leader | Member | Phone, dark mode |
 |---|---|---|
-| ![Editing a band as admin](docs/screenshots/bands-admin.png) | ![The same list as a read-only user](docs/screenshots/bands-read-only.png) | ![The home page on a phone in dark mode](docs/screenshots/home-mobile-dark.png) |
+| ![The members page with the invite link, as a leader](docs/screenshots/members-leader.png) | ![The rehearsals of the same group, as a member](docs/screenshots/rehearsals-member.png) | ![The home page on a phone in dark mode](docs/screenshots/home-mobile-dark.png) |
 
 ## Tech stack
 
@@ -42,28 +45,29 @@ Built as the final project for the *Internet Software Architectures* course at S
 
 ## Architecture
 
-The API is layered: **Controller → Service → Repository**, with every service and repository behind an interface (`IBandService`, `IBandRepository`, ...).
+The API is layered: **Controller → Service → Repository**.
 
 - **Controllers** map HTTP requests, validate bodies with `@Valid` and choose status codes (`201 Created`, `204 No Content`).
-- **Services** hold the business rules: they load related entities by id, reject unknown references (400), missing records (404) and deletes that would orphan data (409).
+- **Services** hold the business rules and return finished DTOs. Every method of a group starts with `GroupAccess.requireMember` or `requireLeader`, and every record is looked up by its id *and* its group, so an id from another group is simply not found.
 - **Repositories** are Spring Data JPA interfaces.
-- **`GlobalExceptionHandler`** turns exceptions into problem-details responses. The security layer writes 401/403 in the same format.
+- **`GlobalExceptionHandler`** turns exceptions into problem-details responses. The security layer writes 401 in the same format.
 
 ### Data model
 
 ```mermaid
 erDiagram
-    BANDS ||--o{ REHEARSALS : "has"
-    REHEARSAL_ROOMS ||--o{ REHEARSALS : "hosts"
-    BANDS }o--o{ MUSICIANS : "band_musicians"
-    MUSICIANS ||--o{ ATTENDANCES : "has"
-    REHEARSALS ||--o{ ATTENDANCES : "records"
+    MUSIC_GROUPS ||--o{ GROUP_MEMBERS : "has"
+    MUSIC_GROUPS ||--o{ GROUP_ROOMS : "has"
+    MUSIC_GROUPS ||--o{ GROUP_REHEARSALS : "has"
+    MUSIC_GROUPS ||--o| GROUP_INVITES : "has"
+    GROUP_ROOMS ||--o{ GROUP_REHEARSALS : "hosts"
+    GROUP_REHEARSALS ||--o{ GROUP_ATTENDANCES : "records"
+    GROUP_MEMBERS ||--o{ GROUP_ATTENDANCES : "has"
+    USERS |o--o{ GROUP_MEMBERS : "is"
     USERS ||--o{ REFRESH_TOKENS : "owns"
 ```
 
-- **OneToMany**: Band → Rehearsals, Rehearsal Room → Rehearsals, Musician → Attendances, Rehearsal → Attendances, User → Refresh tokens.
-- **ManyToMany**: Musician ↔ Band through the `band_musicians` join table (Musician is the owning side).
-- Five domain tables plus `users` and `refresh_tokens` for security.
+A **member** is a person in one group. The link to a `users` account is optional, and the role (`LEADER` or `MEMBER`) belongs to the membership, not to the account.
 
 ## Authentication and authorization
 
@@ -72,45 +76,54 @@ sequenceDiagram
     participant C as Client (axios)
     participant A as API
     C->>A: POST /auth/login {username, password}
-    A-->>C: 200 {accessToken (JWT, 15 min), refreshToken (7 days), role}
-    C->>A: GET /band/get-list + Authorization: Bearer <access token>
+    A-->>C: 200 {accessToken (JWT, 15 min), refreshToken (7 days)}
+    C->>A: GET /groups + Authorization: Bearer <access token>
     A-->>C: 200 [...]
     Note over C,A: 15 minutes later
-    C->>A: GET /band/get-list (expired token)
+    C->>A: GET /groups (expired token)
     A-->>C: 401 "Access token has expired"
     C->>A: POST /auth/refresh {refreshToken}
     A-->>C: 200 new access + refresh token (the old refresh token is revoked)
-    C->>A: GET /band/get-list (new token, repeated automatically)
+    C->>A: GET /groups (new token, repeated automatically)
     A-->>C: 200 [...]
 ```
 
-**Access token**: a JWT signed with HMAC-SHA512. It carries the username (`sub`), the role (`role`), and the issue and expiry times. `JwtAuthenticationFilter` checks the signature and expiry on every request, loads the user and puts their role into the Spring Security context.
+**Access token**: a JWT signed with HMAC-SHA512. It carries the username (`sub`) and the issue and expiry times. `JwtAuthenticationFilter` checks the signature and expiry on every request and loads the user. The token holds no rights: those are read from the database for every request, so removing someone from a group takes effect immediately.
 
 **Refresh token**: 256 random bits, not a JWT. The database stores only its SHA-256 hash with an expiry date and a `revoked` flag. `/auth/refresh` revokes the token it receives and returns a new pair. If a revoked token is used again, it was probably copied, so all of that user's refresh tokens are revoked.
 
-**Roles** (in `SecurityConfig`):
+**Rights**:
 
 | Request | Who |
 |---|---|
 | `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout` | everyone |
-| any `GET` | `USER`, `ADMIN` |
-| any `POST`, `PUT`, `DELETE` | `ADMIN` |
+| creating a group, opening an invite link | any logged-in user |
+| reading anything in a group, leaving it | its members |
+| changing anything in a group, its invite link | its leaders |
 
-New sign-ups always get `USER`. On first start the app creates two demo accounts if they are missing: **admin / admin123** (`ADMIN`) and **user / user123** (`USER`).
+Someone who is not a member gets 404 for the whole group, the same as for a group that does not exist. A member who tries to change something gets 403.
+
+On first start the app creates two demo accounts and a demo group if there are no groups yet: **admin / admin123** leads the group and **user / user123** is a member of it. There are no global administrators.
 
 **Client side** (`frontend/src/lib/api.js`): one Axios instance adds the access token to every request. On a 401 it calls `/auth/refresh` once and repeats the request. Requests that fail at the same time wait for that one refresh call instead of each starting their own. If the refresh token is rejected, the session ends and the login page explains why.
 
 ## API
 
-All CRUD resources (`band`, `musician`, `rehearsal`, `rehearsal-room`, `attendance`) share the same endpoints:
-
-| Method | Path | Role | Success |
+| Method | Path | Who | Success |
 |---|---|---|---|
-| GET | `/{resource}/get-list` | USER, ADMIN | 200 |
-| GET | `/{resource}/get/{id}` | USER, ADMIN | 200, or 404 |
-| POST | `/{resource}/create` | ADMIN | 201 |
-| PUT | `/{resource}/update` (id in body) | ADMIN | 200, or 404 |
-| DELETE | `/{resource}/delete/{id}` | ADMIN | 204, or 409 if still referenced |
+| GET, POST | `/groups` | any user | 200 own groups, 201 |
+| GET | `/groups/{g}` | member | 200 |
+| PUT, DELETE | `/groups/{g}` | leader | 200, or 204 (409 while it has rehearsals) |
+| POST | `/groups/{g}/leave` | member | 204, or 409 for the last leader |
+| GET | `/groups/{g}/members`, `/rooms`, `/rehearsals`, `/attendances` | member | 200 |
+| POST | the same lists | leader | 201 |
+| PUT, DELETE | the same lists + `/{id}` | leader | 200, or 204 (409 if still in use) |
+| PUT | `/groups/{g}/members/{id}/role` | leader | 200 |
+| POST | `/groups/{g}/members/{id}/unlink`, `/restore` | leader | 200 |
+| GET, POST, DELETE | `/groups/{g}/invite` | leader | 200, or 204 when there is no link |
+| GET | `/invites/{token}` | any user | 200, or 404 when it no longer works |
+| POST | `/invites/{token}/join` | any user | 200, or 409 if the name is already claimed |
+| GET | `/my/upcoming-rehearsals?from=YYYY-MM-DD` | any user | 200 |
 
 | Method | Path | Body | Success |
 |---|---|---|---|
@@ -118,13 +131,13 @@ All CRUD resources (`band`, `musician`, `rehearsal`, `rehearsal-room`, `attendan
 | POST | `/auth/login` | `{username, password}` | 200 + tokens |
 | POST | `/auth/refresh` | `{refreshToken}` | 200 + new tokens |
 | POST | `/auth/logout` | `{refreshToken}` | 204 |
-| GET | `/auth/me` | none | 200 `{username, role}` |
+| GET | `/auth/me` | none | 200 `{username}` |
 
 Related entities are sent by id only, for example:
 
 ```json
-POST /rehearsal/create
-{ "date": "2026-11-20", "durationMinutes": 120, "band": { "id": 1 }, "rehearsalRoom": { "id": 3 } }
+POST /groups/1/rehearsals
+{ "date": "2026-11-20", "durationMinutes": 120, "roomId": 3 }
 ```
 
 Errors look like this:
@@ -135,7 +148,7 @@ Errors look like this:
   "title": "Bad Request",
   "status": 400,
   "detail": "Validation failed",
-  "instance": "/band/create",
+  "instance": "/groups",
   "errors": { "name": "Name is required" }
 }
 ```
@@ -150,13 +163,13 @@ The full collection with saved example responses is in [`docs/postman`](docs/pos
 docker compose up --build
 ```
 
-This starts MySQL (loaded from `backend/band_manager.sql`), the API on <http://localhost:8080> and the app on <http://localhost:3000>.
+This starts MySQL, the API on <http://localhost:8080> and the app on <http://localhost:3000>.
 
 ### Without Docker
 
 Requirements: Java 21, Node.js 20+, and MySQL or MariaDB (XAMPP works).
 
-1. Create the database: import `backend/band_manager.sql`. It creates `band_manager` with all tables and sample data.
+1. Start the database server. The API creates the `band_manager` database, its tables and a demo group on its first start.
 2. Start the API (adjust the database credentials in `backend/src/main/resources/application.properties` if needed):
    ```bash
    cd backend
@@ -175,17 +188,21 @@ Requirements: Java 21, Node.js 20+, and MySQL or MariaDB (XAMPP works).
 ```bash
 cd backend
 ./gradlew test             # Windows: .\gradlew test
+
+cd ../frontend
+npm test
 ```
 
-The tests use an in-memory H2 database, so MySQL does not need to be running. On every push to `main` and every pull request, [GitHub Actions](.github/workflows/ci.yml) runs them on both H2 and MySQL 8.4 and builds the client.
+The API tests use an in-memory H2 database, so MySQL does not need to be running. On every push to `main` and every pull request, [GitHub Actions](.github/workflows/ci.yml) runs them on both H2 and MySQL 8.4 and builds the client.
 
 ### Database migrations
 
 [Flyway](https://documentation.red-gate.com/flyway) owns the schema. On startup the API applies any new script from `backend/src/main/resources/db/migration`, then Hibernate checks that the tables match the entities.
 
-- **To change the schema**, add the next script, for example `V2__add_start_time.sql`. Never edit a script that has already run: Flyway will refuse to start.
-- **An empty database** gets all its tables on the first start. `backend/band_manager.sql` is only needed for the sample data.
+- **To change the schema**, add the next script, for example `V4__add_start_time.sql`. Never edit a script that has already run: Flyway will refuse to start.
+- **An empty database** gets all its tables on the first start.
 - **A database from before Flyway** is adopted automatically and keeps its data. Back it up first anyway.
+- **A database from before groups** is converted by `V2`: every band becomes a group with its musicians, rooms, rehearsals and attendance, led by the former admins. The old tables stay untouched as a safety net.
 
 ### Configuration
 
@@ -197,7 +214,7 @@ The tests use an in-memory H2 database, so MySQL does not need to be running. On
 | Access token lifetime | `APP_JWT_ACCESSTOKENTTL` | `15m` |
 | Refresh token lifetime | `APP_JWT_REFRESHTOKENTTL` | `7d` |
 | Allowed front-end origins | `APP_CORS_ALLOWEDORIGINS` | `http://localhost:3000` |
-| Create demo accounts | `APP_SEED_ENABLED` | `true` |
+| Create demo accounts and group | `APP_SEED_ENABLED` | `true` |
 | API port | `PORT` | `8080` |
 | API address used by the client | `NEXT_PUBLIC_API_URL` | `http://localhost:8080` |
 
@@ -209,7 +226,7 @@ The live demo runs on three free tiers:
 
 | Part | Host | Notes |
 |---|---|---|
-| Database | [Aiven for MySQL](https://aiven.io/free-tier) | Import `backend/band_manager.sql` once. Connect with `?sslMode=REQUIRED`. |
+| Database | [Aiven for MySQL](https://aiven.io/free-tier) | The API creates the tables on its first start. Connect with `?sslMode=REQUIRED`. |
 | API | [Render](https://render.com) | Built from `backend/Dockerfile`. [`render.yaml`](render.yaml) describes the service and generates the JWT key. |
 | Client | [Vercel](https://vercel.com) | Root directory `frontend`, with `NEXT_PUBLIC_API_URL` set to the Render address. |
 
