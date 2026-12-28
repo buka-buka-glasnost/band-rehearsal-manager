@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { errorMessage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { useNextQuery } from "@/lib/useNextQuery";
 import { Notice, RisoHeading } from "@/components/ui";
 
 export default function LoginPage() {
     const { login, sessionExpired } = useAuth();
-    const router = useRouter();
+    const query = useNextQuery();
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState(null);
@@ -21,7 +21,6 @@ export default function LoginPage() {
         setSubmitting(true);
         try {
             await login(username.trim(), password);
-            router.replace("/");
         } catch (e) {
             setError(errorMessage(e));
             setSubmitting(false);
@@ -32,7 +31,7 @@ export default function LoginPage() {
         <>
             <div className="poster">
                 <RisoHeading as="p" aria-hidden="true">Band Rehearsal Manager</RisoHeading>
-                <p className="tagline">Book rooms, schedule rehearsals and see who showed up.</p>
+                <p className="tagline">Schedule rehearsals with your group and see who showed up.</p>
             </div>
             <form className="auth-card" onSubmit={handleSubmit}>
                 <h1>Log in</h1>
@@ -67,11 +66,11 @@ export default function LoginPage() {
                 </button>
 
                 <p className="auth-switch">
-                    No account yet? <Link href="/register">Create one</Link>
+                    No account yet? <Link href={`/register${query}`}>Create one</Link>
                 </p>
                 <p className="hint">
-                    A fresh install has two demo accounts: <strong>admin</strong> / admin123 can make changes,
-                    {" "}<strong>user</strong> / user123 can only view.
+                    A fresh install has two demo accounts: <strong>admin</strong> / admin123 leads the demo group,
+                    {" "}<strong>user</strong> / user123 is a member of it.
                 </p>
             </form>
         </>

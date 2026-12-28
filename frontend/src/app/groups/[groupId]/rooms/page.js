@@ -1,16 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { useAuth } from "@/lib/auth";
 import { countLabel, toNumberOrNull } from "@/lib/format";
-import { useResource } from "@/lib/useResource";
+import { useGroup } from "@/lib/group";
+import { useGroupResource } from "@/lib/useResource";
 import { EmptyState, FormActions, Notice, PageHeader, ReadOnlyNote, RowActions } from "@/components/ui";
 
 const EMPTY_FORM = { id: null, name: "", address: "", capacity: "" };
 
 export default function RehearsalRoomsPage() {
-    const { isAdmin } = useAuth();
-    const rooms = useResource("rehearsal-room");
+    const { isLeader } = useGroup();
+    const rooms = useGroupResource("rooms");
     const [form, setForm] = useState(EMPTY_FORM);
     const editing = form.id !== null;
 
@@ -41,7 +41,7 @@ export default function RehearsalRoomsPage() {
             <PageHeader title="Rooms" note={countLabel(rooms.items.length, "room")} />
             <Notice message={rooms.error} onDismiss={() => rooms.setError(null)} />
 
-            {isAdmin ? (
+            {isLeader ? (
                 <form className="editor" onSubmit={handleSubmit}>
                     <h2>{editing ? `Edit ${form.name || "room"}` : "Add a room"}</h2>
                     <div className="fields">
@@ -71,7 +71,7 @@ export default function RehearsalRoomsPage() {
                             <th scope="col">Name</th>
                             <th scope="col">Address</th>
                             <th scope="col" className="num">Capacity</th>
-                            {isAdmin && <th scope="col"><span className="sr-only">Actions</span></th>}
+                            {isLeader && <th scope="col"><span className="sr-only">Actions</span></th>}
                         </tr>
                     </thead>
                     <tbody>
@@ -80,7 +80,7 @@ export default function RehearsalRoomsPage() {
                                 <td className="lead-cell">{room.name}</td>
                                 <td>{room.address}</td>
                                 <td className="num">{room.capacity}</td>
-                                {isAdmin && (
+                                {isLeader && (
                                     <RowActions
                                         label={room.name}
                                         onEdit={() => startEditing(room)}
@@ -93,7 +93,7 @@ export default function RehearsalRoomsPage() {
                 </table>
             </div>
             {!rooms.loading && rooms.items.length === 0 && (
-                <EmptyState adminHint="Add the first one with the form above.">No rooms yet.</EmptyState>
+                <EmptyState leaderHint="Add the first one with the form above.">No rooms yet.</EmptyState>
             )}
         </>
     );

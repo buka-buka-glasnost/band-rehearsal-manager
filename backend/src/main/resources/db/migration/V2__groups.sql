@@ -1,5 +1,6 @@
 -- Bands become groups with members, rooms, rehearsals and attendance of their own.
 -- The old tables are copied, not changed, so they stay as a safety net.
+-- The character set is explicit because an older database may default to latin1, which cannot store Cyrillic.
 
 CREATE TABLE music_groups (
     id           BIGINT       NOT NULL AUTO_INCREMENT,
@@ -8,7 +9,7 @@ CREATE TABLE music_groups (
     genre        VARCHAR(255),
     founded_year INT,
     PRIMARY KEY (id)
-);
+) DEFAULT CHARACTER SET utf8mb4;
 
 CREATE TABLE group_members (
     id                 BIGINT       NOT NULL AUTO_INCREMENT,
@@ -23,7 +24,7 @@ CREATE TABLE group_members (
     CONSTRAINT uk_group_members_user UNIQUE (group_id, user_id),
     CONSTRAINT fk_group_members_group FOREIGN KEY (group_id) REFERENCES music_groups (id),
     CONSTRAINT fk_group_members_user FOREIGN KEY (user_id) REFERENCES users (id)
-);
+) DEFAULT CHARACTER SET utf8mb4;
 
 CREATE TABLE group_rooms (
     id             BIGINT NOT NULL AUTO_INCREMENT,
@@ -34,7 +35,7 @@ CREATE TABLE group_rooms (
     legacy_room_id BIGINT,
     PRIMARY KEY (id),
     CONSTRAINT fk_group_rooms_group FOREIGN KEY (group_id) REFERENCES music_groups (id)
-);
+) DEFAULT CHARACTER SET utf8mb4;
 
 CREATE TABLE group_rehearsals (
     id               BIGINT NOT NULL AUTO_INCREMENT,
@@ -45,7 +46,7 @@ CREATE TABLE group_rehearsals (
     PRIMARY KEY (id),
     CONSTRAINT fk_group_rehearsals_group FOREIGN KEY (group_id) REFERENCES music_groups (id),
     CONSTRAINT fk_group_rehearsals_room FOREIGN KEY (room_id) REFERENCES group_rooms (id)
-);
+) DEFAULT CHARACTER SET utf8mb4;
 
 CREATE TABLE group_attendances (
     id           BIGINT NOT NULL AUTO_INCREMENT,
@@ -56,7 +57,7 @@ CREATE TABLE group_attendances (
     CONSTRAINT uk_group_attendances UNIQUE (rehearsal_id, member_id),
     CONSTRAINT fk_group_attendances_rehearsal FOREIGN KEY (rehearsal_id) REFERENCES group_rehearsals (id),
     CONSTRAINT fk_group_attendances_member FOREIGN KEY (member_id) REFERENCES group_members (id)
-);
+) DEFAULT CHARACTER SET utf8mb4;
 
 -- One active invite link per group
 CREATE TABLE group_invites (
@@ -66,7 +67,7 @@ CREATE TABLE group_invites (
     PRIMARY KEY (group_id),
     CONSTRAINT uk_group_invites_token UNIQUE (token),
     CONSTRAINT fk_group_invites_group FOREIGN KEY (group_id) REFERENCES music_groups (id)
-);
+) DEFAULT CHARACTER SET utf8mb4;
 
 -- Bands keep their ids
 INSERT INTO music_groups (id, name, type, genre, founded_year)

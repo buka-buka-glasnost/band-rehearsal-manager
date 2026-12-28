@@ -1,22 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { useAuth } from "@/lib/auth";
 import { countLabel, formatDate } from "@/lib/format";
-import { useResource } from "@/lib/useResource";
+import { useGroup } from "@/lib/group";
+import { useGroupResource } from "@/lib/useResource";
 import { EmptyState, FormActions, Notice, PageHeader, ReadOnlyNote, RowActions } from "@/components/ui";
 
-const EMPTY_FORM = { id: null, musicianId: "", rehearsalId: "", present: true };
+const EMPTY_FORM = { id: null, memberId: "", rehearsalId: "", present: true };
 
 function rehearsalLabel(rehearsal) {
-    return `${formatDate(rehearsal.date)}, ${rehearsal.band?.name ?? "no band"}`;
+    return `${formatDate(rehearsal.date)}, ${rehearsal.room?.name ?? "no room"}`;
 }
 
 export default function AttendancePage() {
-    const { isAdmin } = useAuth();
-    const attendances = useResource("attendance");
-    const musicians = useResource("musician");
-    const rehearsals = useResource("rehearsal");
+    const { isLeader } = useGroup();
+    const attendances = useGroupResource("attendances");
+    const members = useGroupResource("members");
+    const rehearsals = useGroupResource("rehearsals");
     const [form, setForm] = useState(EMPTY_FORM);
     const editing = form.id !== null;
 
@@ -25,6 +25,8 @@ export default function AttendancePage() {
     // Newest rehearsal first
     const sorted = [...attendances.items].sort((a, b) =>
         (b.rehearsal?.date ?? "").localeCompare(a.rehearsal?.date ?? ""));
+    // Former members appear only while one of their own records is being corrected
+    const memberOptions = members.items.filter((member) => member.active || String(member.id) === form.memberId);
     const rehearsalOptions = [...rehearsals.items].sort((a, b) => b.date.localeCompare(a.date));
 
     async function handleSubmit(event) {
@@ -32,8 +34,8 @@ export default function AttendancePage() {
         const saved = await attendances.save({
             id: form.id,
             present: form.present,
-            musician: { id: Number(form.musicianId) },
-            rehearsal: { id: Number(form.rehearsalId) },
+            memberId: Number(form.memberId),
+            rehearsalId: Number(form.rehearsalId),
         });
         if (saved) setForm(EMPTY_FORM);
     }
@@ -41,38 +43,38 @@ export default function AttendancePage() {
     function startEditing(attendance) {
         setForm({
             id: attendance.id,
-            musicianId: String(attendance.musician?.id ?? ""),
+            memberId: String(attendance.memberId),
             rehearsalId: String(attendance.rehearsal?.id ?? ""),
             present: Boolean(attendance.present),
         });
     }
 
     async function handleDelete(attendance) {
-        const who = attendance.musician?.name ?? "this musician";
+        const who = attendance.memberName;
         if (!window.confirm(`Delete the attendance record for ${who}?`)) return;
         if (await attendances.remove(attendance.id) && form.id === attendance.id) setForm(EMPTY_FORM);
     }
 
-    const loadError = attendances.error ?? musicians.error ?? rehearsals.error;
+    const loadError = attendances.error ?? members.error ?? rehearsals.error;
 
     return (
         <>
             <PageHeader title="Attendance" note={countLabel(attendances.items.length, "record")} />
             <Notice
                 message={loadError}
-                onDismiss={() => { attendances.setError(null); musicians.setError(null); rehearsals.setError(null); }}
+                onDismiss={() => { attendances.setError(null); members.setError(null); rehearsals.setError(null); }}
             />
 
-            {isAdmin ? (
+            {isLeader ? (
                 <form className="editor" onSubmit={handleSubmit}>
                     <h2>{editing ? "Edit attendance" : "Record attendance"}</h2>
                     <div className="fields">
                         <label>
-                            Musician
-                            <select required value={form.musicianId} onChange={field("musicianId")}>
-                                <option value="">Choose a musician</option>
-                                {musicians.items.map((musician) => (
-                                    <option key={musician.id} value={musician.id}>{musician.name}</option>
+                            Member
+                            <select required value={form.memberId} onChange={field("memberId")}>
+                                <option value="">Choose a member</option>
+                                {memberOptions.map((member) => (
+                                    <option key={member.id} value={member.id}>{member.name}</option>
                                 ))}
                             </select>
                         </label>
@@ -105,26 +107,24 @@ export default function AttendancePage() {
                     <thead>
                         <tr>
                             <th scope="col">Rehearsal</th>
-                            <th scope="col">Band</th>
-                            <th scope="col">Musician</th>
+                            <th scope="col">Member</th>
                             <th scope="col">Status</th>
-                            {isAdmin && <th scope="col"><span className="sr-only">Actions</span></th>}
+                            {isLeader && <th scope="col"><span className="sr-only">Actions</span></th>}
                         </tr>
                     </thead>
                     <tbody>
                         {sorted.map((attendance) => (
                             <tr key={attendance.id} className={form.id === attendance.id ? "is-editing" : undefined}>
                                 <td className="nowrap">{formatDate(attendance.rehearsal?.date)}</td>
-                                <td>{attendance.rehearsal?.band?.name}</td>
-                                <td className="lead-cell">{attendance.musician?.name}</td>
+                                <td className="lead-cell">{attendance.memberName}</td>
                                 <td>
                                     <span className="status" data-present={attendance.present ? "yes" : "no"}>
                                         {attendance.present ? "Present" : "Absent"}
                                     </span>
                                 </td>
-                                {isAdmin && (
+                                {isLeader && (
                                     <RowActions
-                                        label={`attendance of ${attendance.musician?.name ?? "musician"}`}
+                                        label={`attendance of ${attendance.memberName}`}
                                         onEdit={() => startEditing(attendance)}
                                         onDelete={() => handleDelete(attendance)}
                                     />
@@ -135,7 +135,7 @@ export default function AttendancePage() {
                 </table>
             </div>
             {!attendances.loading && attendances.items.length === 0 && (
-                <EmptyState adminHint="Record the first one with the form above.">No attendance records yet.</EmptyState>
+                <EmptyState leaderHint="Record the first one with the form above.">No attendance records yet.</EmptyState>
             )}
         </>
     );

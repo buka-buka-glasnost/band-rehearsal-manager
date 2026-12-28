@@ -7,7 +7,7 @@ import { clearSession, getSession, saveSession } from "./tokenStorage";
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-    // { username, role } of the logged-in user, or null
+    // { username } of the logged-in user, or null
     const [user, setUser] = useState(null);
     // false until the stored session has been read, so pages do not redirect too early
     const [ready, setReady] = useState(false);
@@ -17,7 +17,7 @@ export function AuthProvider({ children }) {
     useEffect(() => {
         const session = getSession();
         if (session?.accessToken) {
-            setUser({ username: session.username, role: session.role });
+            setUser({ username: session.username });
         }
         setReady(true);
 
@@ -29,7 +29,7 @@ export function AuthProvider({ children }) {
 
     const startSession = useCallback((authResponse) => {
         saveSession(authResponse);
-        setUser({ username: authResponse.username, role: authResponse.role });
+        setUser({ username: authResponse.username });
         setSessionExpired(false);
     }, []);
 
@@ -57,7 +57,6 @@ export function AuthProvider({ children }) {
         user,
         ready,
         sessionExpired,
-        isAdmin: user?.role === "ADMIN",
         login,
         register,
         logout,

@@ -28,6 +28,11 @@ export function formatDuration(minutes) {
     return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
 }
 
+// "2027-01-04T15:20:00Z" -> "4 January 2027 at 16:20", in the user's time zone
+export function formatInstant(instant) {
+    return new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeStyle: "short" }).format(new Date(instant));
+}
+
 // Today's date as "YYYY-MM-DD" in local time, comparable with the dates from the API
 export function todayIso() {
     const now = new Date();
@@ -40,7 +45,7 @@ export function toNumberOrNull(value) {
     return value === "" || value == null ? null : Number(value);
 }
 
-// countLabel(1, "band") -> "1 band", countLabel(3, "band") -> "3 bands"
+// countLabel(1, "room") -> "1 room", countLabel(3, "room") -> "3 rooms"
 export function countLabel(count, singular, plural = `${singular}s`) {
     return `${count} ${count === 1 ? singular : plural}`;
 }

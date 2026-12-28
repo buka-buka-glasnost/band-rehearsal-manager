@@ -1,18 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { useAuth } from "@/lib/auth";
 import { countLabel, formatDate, formatDuration, todayIso, toNumberOrNull } from "@/lib/format";
-import { useResource } from "@/lib/useResource";
+import { useGroup } from "@/lib/group";
+import { useGroupResource } from "@/lib/useResource";
 import { EmptyState, FormActions, Notice, PageHeader, ReadOnlyNote, RowActions } from "@/components/ui";
 
-const EMPTY_FORM = { id: null, date: "", durationMinutes: "", bandId: "", roomId: "" };
+const EMPTY_FORM = { id: null, date: "", durationMinutes: "", roomId: "" };
 
 export default function RehearsalsPage() {
-    const { isAdmin } = useAuth();
-    const rehearsals = useResource("rehearsal");
-    const bands = useResource("band");
-    const rooms = useResource("rehearsal-room");
+    const { group, isLeader } = useGroup();
+    const rehearsals = useGroupResource("rehearsals");
+    const rooms = useGroupResource("rooms");
     const [form, setForm] = useState(EMPTY_FORM);
     const editing = form.id !== null;
 
@@ -27,9 +27,7 @@ export default function RehearsalsPage() {
             id: form.id,
             date: form.date,
             durationMinutes: toNumberOrNull(form.durationMinutes),
-            // OneToMany from Band and from RehearsalRoom: send only the ids
-            band: { id: Number(form.bandId) },
-            rehearsalRoom: { id: Number(form.roomId) },
+            roomId: Number(form.roomId),
         });
         if (saved) setForm(EMPTY_FORM);
     }
@@ -39,28 +37,27 @@ export default function RehearsalsPage() {
             id: rehearsal.id,
             date: rehearsal.date ?? "",
             durationMinutes: rehearsal.durationMinutes ?? "",
-            bandId: String(rehearsal.band?.id ?? ""),
-            roomId: String(rehearsal.rehearsalRoom?.id ?? ""),
+            roomId: String(rehearsal.room?.id ?? ""),
         });
     }
 
     async function handleDelete(rehearsal) {
-        const name = `${rehearsal.band?.name ?? "the"} rehearsal on ${formatDate(rehearsal.date)}`;
+        const name = `the rehearsal on ${formatDate(rehearsal.date)}`;
         if (!window.confirm(`Delete ${name}?`)) return;
         if (await rehearsals.remove(rehearsal.id) && form.id === rehearsal.id) setForm(EMPTY_FORM);
     }
 
-    const loadError = rehearsals.error ?? bands.error ?? rooms.error;
+    const loadError = rehearsals.error ?? rooms.error;
 
     return (
         <>
             <PageHeader title="Rehearsals" note={countLabel(rehearsals.items.length, "rehearsal")} />
             <Notice
                 message={loadError}
-                onDismiss={() => { rehearsals.setError(null); bands.setError(null); rooms.setError(null); }}
+                onDismiss={() => { rehearsals.setError(null); rooms.setError(null); }}
             />
 
-            {isAdmin ? (
+            {isLeader ? (
                 <form className="editor" onSubmit={handleSubmit}>
                     <h2>{editing ? "Edit rehearsal" : "Schedule a rehearsal"}</h2>
                     <div className="fields">
@@ -81,15 +78,6 @@ export default function RehearsalsPage() {
                             />
                         </label>
                         <label>
-                            Band
-                            <select required value={form.bandId} onChange={field("bandId")}>
-                                <option value="">Choose a band</option>
-                                {bands.items.map((band) => (
-                                    <option key={band.id} value={band.id}>{band.name}</option>
-                                ))}
-                            </select>
-                        </label>
-                        <label>
                             Room
                             <select required value={form.roomId} onChange={field("roomId")}>
                                 <option value="">Choose a room</option>
@@ -97,6 +85,11 @@ export default function RehearsalsPage() {
                                     <option key={room.id} value={room.id}>{room.name}</option>
                                 ))}
                             </select>
+                            {!rooms.loading && rooms.items.length === 0 && (
+                                <span className="field-help">
+                                    <Link href={`/groups/${group.id}/rooms`}>Add a room</Link> first.
+                                </span>
+                            )}
                         </label>
                     </div>
                     <FormActions editing={editing} addLabel="Schedule rehearsal" onCancel={() => setForm(EMPTY_FORM)} />
@@ -110,10 +103,9 @@ export default function RehearsalsPage() {
                     <thead>
                         <tr>
                             <th scope="col">Date</th>
-                            <th scope="col">Band</th>
                             <th scope="col">Room</th>
                             <th scope="col" className="num">Length</th>
-                            {isAdmin && <th scope="col"><span className="sr-only">Actions</span></th>}
+                            {isLeader && <th scope="col"><span className="sr-only">Actions</span></th>}
                         </tr>
                     </thead>
                     <tbody>
@@ -127,10 +119,9 @@ export default function RehearsalsPage() {
                                         {formatDate(rehearsal.date)}
                                         {past && <span className="sub scrawl">Past</span>}
                                     </td>
-                                    <td className="lead-cell">{rehearsal.band?.name}</td>
-                                    <td>{rehearsal.rehearsalRoom?.name}</td>
+                                    <td className="lead-cell">{rehearsal.room?.name}</td>
                                     <td className="num nowrap">{formatDuration(rehearsal.durationMinutes)}</td>
-                                    {isAdmin && (
+                                    {isLeader && (
                                         <RowActions
                                             label={`rehearsal on ${formatDate(rehearsal.date)}`}
                                             onEdit={() => startEditing(rehearsal)}
@@ -144,7 +135,7 @@ export default function RehearsalsPage() {
                 </table>
             </div>
             {!rehearsals.loading && rehearsals.items.length === 0 && (
-                <EmptyState adminHint="Schedule the first one with the form above.">No rehearsals yet.</EmptyState>
+                <EmptyState leaderHint="Schedule the first one with the form above.">No rehearsals yet.</EmptyState>
             )}
         </>
     );

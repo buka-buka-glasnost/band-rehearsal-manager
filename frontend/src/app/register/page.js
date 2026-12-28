@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { errorMessage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { useNextQuery } from "@/lib/useNextQuery";
 import { Notice, RisoHeading } from "@/components/ui";
 
 export default function RegisterPage() {
     const { register } = useAuth();
-    const router = useRouter();
+    const query = useNextQuery();
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState(null);
@@ -21,7 +21,6 @@ export default function RegisterPage() {
         setSubmitting(true);
         try {
             await register(username.trim(), password);
-            router.replace("/");
         } catch (e) {
             setError(errorMessage(e));
             setSubmitting(false);
@@ -32,12 +31,10 @@ export default function RegisterPage() {
         <>
             <div className="poster">
                 <RisoHeading as="p" aria-hidden="true">Band Rehearsal Manager</RisoHeading>
-                <p className="tagline">Get read access to your label's rehearsal schedule.</p>
+                <p className="tagline">Start a group of your own, or join one with an invite link.</p>
             </div>
             <form className="auth-card" onSubmit={handleSubmit}>
                 <h1>Create an account</h1>
-                <p className="read-only">New accounts can view everything. Only an admin can make changes.</p>
-
                 <Notice message={error} />
 
                 <label>
@@ -71,7 +68,7 @@ export default function RegisterPage() {
                 </button>
 
                 <p className="auth-switch">
-                    Already have an account? <Link href="/login">Log in</Link>
+                    Already have an account? <Link href={`/login${query}`}>Log in</Link>
                 </p>
             </form>
         </>

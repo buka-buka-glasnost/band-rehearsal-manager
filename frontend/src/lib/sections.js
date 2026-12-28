@@ -1,8 +1,10 @@
-// The app's sections, in the order they appear in the navigation
-export const SECTIONS = [
-    { href: "/rehearsals", label: "Rehearsals" },
-    { href: "/bands", label: "Bands" },
-    { href: "/musicians", label: "Musicians" },
-    { href: "/rehearsal-rooms", label: "Rooms" },
-    { href: "/attendances", label: "Attendance" },
-];
+// The sections of one group, in the order they appear in the navigation
+export function groupSections(groupId) {
+    return [
+        { href: `/groups/${groupId}/rehearsals`, label: "Rehearsals" },
+        { href: `/groups/${groupId}/members`, label: "Members" },
+        { href: `/groups/${groupId}/rooms`, label: "Rooms" },
+        { href: `/groups/${groupId}/attendance`, label: "Attendance" },
+        { href: `/groups/${groupId}/settings`, label: "Settings" },
+    ];
+}

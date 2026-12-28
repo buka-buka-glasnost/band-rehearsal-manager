@@ -89,6 +89,13 @@ class MigrationV2Tests {
                 + "WHERE m.name = 'N' AND m.group_id = 3 AND a.rehearsal_id = 10")).isEqualTo(1);
     }
 
+    /** The schema gets the server's default character set, which is latin1 on a plain MariaDB. */
+    @Test
+    void newTablesStoreCyrillicWhateverTheDatabaseDefault() {
+        db.update("INSERT INTO " + S + ".music_groups (name, type) VALUES (?, 'FOLK_ENSEMBLE')", "КУД „Ђердан“");
+        assertThat(count("music_groups WHERE name = 'КУД „Ђердан“'")).isEqualTo(1);
+    }
+
     @Test
     void oldTablesAreUntouched() {
         assertThat(count("musicians WHERE name = 'P'")).isEqualTo(1);

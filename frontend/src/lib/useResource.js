@@ -2,62 +2,65 @@
 
 import { useCallback, useEffect, useState } from "react";
 import api, { errorMessage } from "./api";
+import { useGroup } from "./group";
 
 /**
- * Loads one backend resource (e.g. "band") and offers the CRUD calls for it:
- *   GET    /{resource}/get-list
- *   POST   /{resource}/create
- *   PUT    /{resource}/update
- *   DELETE /{resource}/delete/{id}
+ * Loads one list, e.g. "/groups/5/rooms", and offers the calls that change it:
+ *   GET and POST  {path}
+ *   PUT, DELETE   {path}/{id}
  */
-export function useResource(resource) {
+export function useResource(path) {
+    const { reload: reloadGroups } = useGroup();
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
     const reload = useCallback(async () => {
         try {
-            const response = await api.get(`/${resource}/get-list`);
+            const response = await api.get(path);
             setItems(response.data);
         } catch (e) {
             setError(errorMessage(e));
+            if (isDenied(e)) await reloadGroups();
         } finally {
             setLoading(false);
         }
-    }, [resource]);
+    }, [path, reloadGroups]);
 
     useEffect(() => {
         reload();
     }, [reload]);
 
-    // Creates the entity when it has no id, otherwise updates it. Returns true on success.
-    const save = useCallback(async (entity) => {
+    // Runs a change and reloads the list. Returns true on success.
+    const run = useCallback(async (request) => {
         setError(null);
         try {
-            if (entity.id == null) {
-                await api.post(`/${resource}/create`, entity);
-            } else {
-                await api.put(`/${resource}/update`, entity);
-            }
+            await request();
             await reload();
             return true;
         } catch (e) {
             setError(errorMessage(e));
+            if (isDenied(e)) await reloadGroups();
             return false;
         }
-    }, [resource, reload]);
+    }, [reload, reloadGroups]);
 
-    const remove = useCallback(async (id) => {
-        setError(null);
-        try {
-            await api.delete(`/${resource}/delete/${id}`);
-            await reload();
-            return true;
-        } catch (e) {
-            setError(errorMessage(e));
-            return false;
-        }
-    }, [resource, reload]);
+    // Creates the entity when it has no id, otherwise updates it
+    const save = useCallback(({ id, ...body }) => run(() => (
+        id == null ? api.post(path, body) : api.put(`${path}/${id}`, body)
+    )), [path, run]);
 
-    return { items, loading, error, setError, save, remove, reload };
+    const remove = useCallback((id) => run(() => api.delete(`${path}/${id}`)), [path, run]);
+
+    return { items, loading, error, setError, save, remove, run, reload };
+}
+
+// 403 or 404: the user may have been removed or lost their rights while the page was open
+function isDenied(error) {
+    return error.response?.status === 403 || error.response?.status === 404;
+}
+
+export function useGroupResource(resource) {
+    const { group } = useGroup();
+    return useResource(`/groups/${group.id}/${resource}`);
 }
